@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<title>Demonstração do CRM · jr•mkt IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de atendimento de um negócio local: direto, sem jargão, feito para quem não é técnico.
+   IDEA: a agenda de papel do balcão, com os horários livres à vista e o WhatsApp do lado.
+   PICTURE: o calendário do mês, grande, com o dia aberto ao lado mostrando horários ocupados e livres.
+   COLOUR and TYPE: as cores vêm dos Ajustes do negócio (padrão: azul-marinho e verde jr•mkt); Space Grotesk + Inter.
+   LAYOUT: abas no topo (computador) e embaixo (celular); calendário + dia lado a lado, empilhados no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0b1120);--card:light-dark(#fff,#131c2e);--ink:light-dark(#0f172a,#e8edf5);--mute:light-dark(#55637a,#9aa8bd);--line:light-dark(#e3e8ef,#24304a);--soft:light-dark(#f1f5f9,#1a2438);--brand:#0f172a;--brandInk:#fff;--acc:#15803d;--accInk:#fff;--dot:#4ade80;--warn:light-dark(#b45309,#fbbf24);--warnbg:light-dark(#fef3c7,#3a2a07);--bad:light-dark(#b91c1c,#f87171);--badbg:light-dark(#fee2e2,#3b1212);--ok:light-dark(#15803d,#4ade80);--okbg:light-dark(#dcfce7,#13361f);--post:light-dark(#1d4ed8,#93c5fd);--postbg:light-dark(#dbeafe,#172554)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:'Space Grotesk',sans-serif;letter-spacing:-.02em}
+header{background:var(--brand);color:var(--brandInk);padding:12px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:6px;min-height:44px}
+.logo i{width:8px;height:8px;border-radius:50%;background:var(--dot);display:inline-block}
+.logo img{max-height:40px;max-width:160px;display:block}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:inherit;opacity:.78;font:500 15px Inter,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button.on{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px)}
+.status{font-size:13px;color:var(--mute);margin:0 0 10px}.status:empty{display:none}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font:700 30px/1.1 'Space Grotesk',sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}.kpi.alert b{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h2{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 .sp{margin-left:auto}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}.row .main{flex:1 1 180px}
+.t{font-weight:600}.s{font-size:14px;color:var(--mute)}
+.when{font:700 17px 'Space Grotesk',sans-serif;min-width:58px;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.wa{background:#15803d;border-color:#15803d;color:#fff}
+.btn.danger{color:var(--bad)}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible,.cell:focus-visible{outline:3px solid var(--dot);outline-offset:2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar input{flex:1 1 220px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input[type=color]{padding:4px;height:48px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.form .full{grid-column:1/-1}
+.empty{color:var(--mute);font-size:15px;padding:12px 0;margin:0}
+.note{font-size:13px;color:var(--mute)}.note.w{color:var(--warn);font-weight:600}
+/* calendário */
+.cal{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.calh h2{margin:0 auto 0 0;font-size:24px}.calh h2::first-letter,.day h2::first-letter,h1::first-letter{text-transform:uppercase}
+nav .sh{display:none}
+.wk,.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{font-size:12px;color:var(--mute);text-align:center;padding:4px 0;font-weight:600}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:96px;padding:6px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cell .n{font:600 14px 'Space Grotesk',sans-serif;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.cell.out{opacity:.4}.cell.closed{background:var(--soft)}
+.cell.today .n{background:var(--acc);color:var(--accInk)}
+.cell.sel{border:2px solid var(--acc);padding:5px}
+.ev{font-size:12px;line-height:1.25;padding:2px 6px;border-radius:6px;background:var(--okbg);color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.rt{background:var(--warnbg);color:var(--warn)}.ev.x{background:var(--soft);color:var(--mute);text-decoration:line-through}
+.ev.post{background:var(--postbg);color:var(--post)}
+.more{font-size:12px;color:var(--mute)}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:7px;height:7px;border-radius:50%;background:var(--ok)}.dots i.rt{background:var(--warn)}.dots i.post{background:var(--post)}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pc .img{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;color:var(--mute);font-size:13px}
+.pc .img img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .bd{padding:12px 14px;display:grid;gap:6px;flex:1}
+.pc .cap{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.pimg{max-width:240px;width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.list{display:grid;gap:4px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.list label{flex-direction:row;align-items:center;gap:10px;font-weight:500;min-height:40px}
+.list input{width:20px;min-height:20px}
+.sent{opacity:.55}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.slot{min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed var(--acc);background:none;color:var(--ink);font:600 14px 'Space Grotesk',sans-serif;cursor:pointer}
+.slot:hover{background:var(--okbg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days label{flex-direction:row;align-items:center;gap:6px;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.days input{width:18px;min-height:18px}
+.welcome{background:var(--brand);color:var(--brandInk);border-radius:18px;padding:20px;margin-bottom:18px}
+.welcome h2{margin:0 0 6px;font-size:24px}.welcome p{margin:0;opacity:.85}
+.preview{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px 16px;margin-top:6px}
+details{border-top:1px solid var(--line);padding:12px 0}details summary{cursor:pointer;font-weight:600;min-height:32px}
+details p,details li{color:var(--mute);font-size:15px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:24px 16px}footer a{color:inherit}
+dialog{border:0;border-radius:20px;padding:0;width:min(680px,96vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0f172acc}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:20px;flex:1}
+.db{padding:18px;overflow:auto;max-height:calc(92vh - 150px)}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+:root{--inc:light-dark(#15803d,#16a34a);--exp:light-dark(#2563eb,#3b82f6)}
+.kpi b.m{font-size:clamp(20px,2.4vw,26px);white-space:nowrap}
+.money{font:700 16px 'Space Grotesk',sans-serif;white-space:nowrap;text-align:right}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.mchart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:190px;align-items:end;border-bottom:1px solid var(--line)}
+.mcol{display:flex;gap:2px;align-items:flex-end;justify-content:center;height:100%;border-radius:8px;cursor:default}
+.mcol:hover,.mcol.cur{background:var(--soft)}
+.mcol i{display:block;width:min(20px,40%);border-radius:4px 4px 0 0}
+.mcol .in{background:var(--inc)}.mcol .out{background:var(--exp)}
+.mlab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mute);text-align:center;margin-top:4px}.mlab .cur{color:var(--ink);font-weight:600}
+.hbar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.hbar .tr{height:12px;background:var(--soft);border-radius:4px}.hbar .tr i{display:block;height:100%;background:var(--exp);border-radius:4px}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.tb th,.tb td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.tb th:first-child,.tb td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.doc{background:#fff;color:#0f172a;border:1px solid var(--line);border-radius:12px;padding:18px;font:15px/1.6 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.sigbox{display:grid;gap:8px;margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#0f172a}.sigbox img{max-width:300px;width:100%;display:block}.sigbox .s{color:#334155}
+.sigpad{position:relative;height:200px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
+.sigpad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.sigpad .hint{position:absolute;left:16px;right:16px;bottom:40px;border-top:1.5px solid #94a3b8;text-align:center;padding-top:4px;font-size:13px;color:#64748b;pointer-events:none}
+.itens .it{display:grid;grid-template-columns:minmax(0,3fr) minmax(56px,.7fr) minmax(96px,1.2fr) auto;gap:8px;align-items:end;margin-bottom:10px}
+label.check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;margin-top:10px}label.check input{width:22px;min-height:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.total{font:700 24px 'Space Grotesk',sans-serif}
+.btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.itens .it{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-bottom:10px;border-bottom:1px solid var(--line)}.itens .it label:first-child{grid-column:1/-1}.hbar{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+[hidden]{display:none!important}
+@media(max-width:900px){.cal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){nav{position:fixed;bottom:0;left:0;right:0;background:var(--brand);margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:flex-start;flex-wrap:nowrap;z-index:6;gap:0;overflow-x:auto;scrollbar-width:none}nav button{font-size:12px;padding:8px 6px;flex:1 0 64px}nav .lg{display:none}nav .sh{display:inline}}
+@media(max-width:600px){.cell{min-height:54px;align-items:center;padding:4px}.cell.sel{padding:3px}.cell .ev,.cell .more{display:none}.dots{display:flex;justify-content:center}.calh h2{font-size:20px;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo"><span>Seu negócio</span><i></i></div>
+  <nav id="nav">
+    <button data-v="hoje" class="on">Hoje</button>
+    <button data-v="calendario"><span class="lg">Calendário</span><span class="sh">Agenda</span></button>
+    <button data-v="clientes">Clientes</button>
+    <button data-v="whatsapp">WhatsApp</button>
+    <button data-v="posts">Posts</button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+</header>
+<main>
+  <p class="status" id="status">Carregando seus dados…</p>
+  <div id="view"></div>
+</main>
+<footer>Sistema de agenda e clientes · <a href="https://wa.me/5541999173763" target="_blank" rel="noopener">suporte jr•mkt IA</a> · <a href="https://jrmkt-ia.lovable.app/" target="_blank" rel="noopener">conheça a jr•mkt IA</a></footer>
+<dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="btn sm" id="dlgX">Fechar</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="demo-dados.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='America/Sao_Paulo';
+const ymd=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+const today=()=>ymd(new Date());
+const nowHM=()=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const dow=s=>new Date(s+'T12:00:00Z').getUTCDay();
+const fdate=s=>s?s.split('-').reverse().join('/'):'';
+const longDay=s=>new Date(s+'T12:00:00Z').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const toMin=h=>{const[a,b]=String(h||'0:0').split(':');return(+a||0)*60+(+b||0)};
+const toHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const digits=s=>String(s||'').replace(/\D/g,'');
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const ETAPAS=['Novo contato','Em conversa','Proposta enviada','Cliente','Inativo'];
+const STATUS=[['agendado','Agendado'],['confirmado','Confirmado'],['concluido','Concluído'],['faltou','Faltou'],['cancelado','Cancelado']];
+const DEF={nome:'',cor:'#0f172a',destaque:'#15803d',logo:'',whatsapp:'',linkAgenda:'',dias:[1,2,3,4,5],inicio:'09:00',fim:'18:00',duracao:30,tipos:'Atendimento, Reunião, Retorno, Entrega',
+ msgLembrete:'Olá, {nome}! Passando para lembrar do seu horário: {titulo}, {data} às {hora}. Se precisar remarcar, é só responder aqui. {negocio}',
+ msgAgendar:'Olá, {nome}! Para marcar seu horário, é só escolher aqui: {link} {negocio}',
+ msgRetorno:'Olá, {nome}! Tudo bem? Passando para retomar nossa conversa. Posso te ajudar em algo? {negocio}',
+ msgLgpd:'Olá, {nome}! Aqui é {marca}. Antes de continuar, preciso do seu aceite para usar seus dados, como pede a Lei Geral de Proteção de Dados (LGPD).\n\nUsamos seu nome, seu telefone e o que você contar aqui só para o seu atendimento: respostas, agendamentos e lembretes. Não vendemos nem repassamos seus dados.{linklgpd}\n\nPara aceitar, é só responder SIM.\n\nVocê pode cancelar o aceite quando quiser.',
+ msgLgpdTexto:'Claro, {nome}! Em resumo:\n\n• A LGPD (Lei 13.709/2018) garante que você saiba o que é feito com seus dados e possa mudar de ideia.\n• Quem cuida dos seus dados: {marca}.\n• Dados usados: nome, WhatsApp, as mensagens e o que você informar, como e-mail e horários marcados.\n• Para quê: atender você, marcar horários e mandar lembretes. Nada além disso sem pedir de novo.\n• Não vendemos nem repassamos. Os dados ficam só nas ferramentas de trabalho (WhatsApp e agenda).\n• Seus direitos: ver, corrigir e apagar seus dados e cancelar o aceite quando quiser. Basta mandar SAIR ou APAGAR MEUS DADOS aqui.{linklgpd}\n\nPodemos seguir? Para aceitar, é só responder SIM.',
+ msgLgpdOk:'Obrigado, {nome}! Seu aceite foi registrado. Agora sim: como posso te ajudar? {negocio}'};
+Object.assign(DEF,(window.APP_CONFIG||{}).marca||{});
+const MODS=[['vendas','Orçamentos e contratos'],['financeiro','Financeiro'],['whatsapp','WhatsApp'],['posts','Posts nas redes']];
+const modOn=k=>(cfg().modulos||{})[k]!==false;
+const CT_PADRAO=`CONTRATO DE PRESTAÇÃO DE SERVIÇOS Nº {numero}
+
+CONTRATADA: {contratada}, {doc_contratada}, com endereço em {endereco_contratada}.
+CONTRATANTE: {contratante}, {doc_contratante}, com endereço em {endereco_contratante}.
+
+1. OBJETO
+A CONTRATADA vai fornecer à CONTRATANTE os serviços e produtos abaixo, conforme o orçamento nº {orcamento}:
+{itens}
+
+2. VALOR E PAGAMENTO
+Valor total: {total}. Forma de pagamento: {pagamento}.
+{parcelas}
+O atraso no pagamento pode gerar multa de 2% e juros de 1% ao mês sobre o valor em atraso.
+
+3. PRAZO
+{prazo}
+
+4. OBRIGAÇÕES
+A CONTRATADA vai executar o combinado com cuidado, dentro dos prazos, e manter sigilo sobre as informações da CONTRATANTE. A CONTRATANTE vai fornecer as informações necessárias e fazer os pagamentos nas datas acertadas.
+
+5. CANCELAMENTO
+Qualquer parte pode encerrar este contrato com aviso de 30 dias, quitados os valores do que já foi entregue ou prestado.
+
+6. PROTEÇÃO DE DADOS (LGPD)
+Os dados pessoais deste contrato (nome, documento, contato e assinatura) são usados só para formalizar e cumprir este contrato, conforme a Lei nº 13.709/2018. Não são vendidos nem repassados. O titular pode pedir acesso, correção ou exclusão quando quiser, menos o que a lei obriga a guardar.
+
+7. ASSINATURA ELETRÔNICA
+As partes aceitam que este contrato seja assinado de forma eletrônica, na tela, conforme o art. 10, § 2º, da MP nº 2.200-2/2001, valendo como prova de concordância com todas as cláusulas.
+
+8. FORO
+Fica eleito o foro de {cidade} para resolver questões deste contrato.
+
+{obs}
+
+{cidade}, {data}.`;
+const CAT_S='Aluguel, Fornecedores, Materiais, Salários, Impostos, Marketing, Contador, Água, luz e internet, Outros';
+const NICHOS={
+ geral:{nome:'Negócio em geral',termo:'Cliente',tipos:'Atendimento, Reunião, Retorno, Entrega',camposExtras:'',servicos:'',catSaida:CAT_S},
+ saude:{nome:'Clínica e consultório (saúde)',termo:'Paciente',tipos:'Consulta, Avaliação, Sessão, Retorno, Exame',camposExtras:'Data de nascimento, Responsável legal, CPF do responsável, Convênio',servicos:'Consulta | \nAvaliação | \nSessão | \nPacote mensal | ',catSaida:'Aluguel da sala, Materiais, Equipamentos, Conselho de classe, Salários, Impostos, Marketing, Contador, Água, luz e internet, Outros'},
+ fono:{nome:'Fonoaudiologia',termo:'Paciente',tipos:'Avaliação, Sessão, Reavaliação, Orientação familiar',camposExtras:'Data de nascimento, Responsável legal, CPF do responsável, Convênio, Escola',servicos:'Avaliação fonoaudiológica | \nSessão de terapia | \nPacote mensal de sessões | ',catSaida:'Aluguel da sala, Materiais terapêuticos, Conselho de classe, Impostos, Marketing, Contador, Água, luz e internet, Outros'},
+ estetica:{nome:'Estética e beleza',termo:'Cliente',tipos:'Procedimento, Avaliação, Retorno, Manutenção',camposExtras:'Data de nascimento, Alergias, Observações de saúde',servicos:'Avaliação | \nProcedimento | \nPacote de sessões | ',catSaida:'Aluguel, Produtos, Equipamentos, Comissões, Impostos, Marketing, Contador, Água, luz e internet, Outros'},
+ food:{nome:'Restaurante, pizzaria e delivery',termo:'Cliente',tipos:'Pedido, Entrega, Retirada, Reserva, Evento',camposExtras:'Endereço de entrega, Ponto de referência, Preferências',servicos:'Pizza grande | \nPizza média | \nRefrigerante 2L | \nTaxa de entrega | \nBuffet para evento (por pessoa) | ',catSaida:'Ingredientes, Embalagens, Gás, Motoboy e entregas, Taxas de aplicativo, Aluguel, Salários, Impostos, Marketing, Água, luz e internet, Outros'},
+ servicos:{nome:'Serviços, agência e consultoria',termo:'Cliente',tipos:'Reunião, Visita, Entrega, Suporte',camposExtras:'Responsável na empresa, Site ou Instagram',servicos:'',catSaida:'Ferramentas e softwares, Fornecedores, Salários, Impostos, Marketing, Contador, Água, luz e internet, Outros'},
+ comercio:{nome:'Comércio e loja',termo:'Cliente',tipos:'Atendimento, Entrega, Retirada, Visita',camposExtras:'Data de nascimento, Endereço de entrega',servicos:'',catSaida:'Mercadorias, Fornecedores, Embalagens, Fretes, Aluguel, Salários, Impostos, Marketing, Contador, Água, luz e internet, Outros'}};
+Object.assign(DEF,{nicho:'geral',modulos:{vendas:true,financeiro:true,whatsapp:true,posts:true},termo:'Cliente',camposExtras:'',servicos:'',catEntrada:'Serviços e vendas avulsas, Contratos, Outros',catSaida:CAT_S,cidade:'Curitiba/PR',contratoModelo:'',
+ msgOrcamento:'Olá, {nome}! Segue o orçamento nº {numero}:\n\n{itens}\n\nTotal: {total}\nPagamento: {pagamento}\nVálido até {validade}.\n\nSe estiver tudo certo, já preparo o contrato. {negocio}',
+ msgContrato:'Olá, {nome}! Seu contrato nº {numero} foi assinado em {data}. Valor: {total}. Código de conferência: {codigo}. Qualquer dúvida, é só chamar. {negocio}'});
+const S={clientes:[],agenda:[],posts:[],orcamentos:[],contratos:[],financeiro:[],config:null,cfgLoaded:false,view:'hoje',mes:today().slice(0,7),sel:today(),q:'',et:'',waEt:'',waTxt:'',waSel:new Set(),waSent:new Set(),waGo:false,pf:'ativos'};
+const PST=['Ideia','Aguardando aprovação','Aprovado','Publicado'];
+const REDES=['Instagram','Facebook','Instagram e Facebook'];
+const dayPosts=d=>S.posts.filter(p=>p.data===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const pPill=p=>`<span class="pill ${{'Aprovado':'ok','Publicado':'ok','Aguardando aprovação':'w'}[p.status]||''}">${esc(p.status||PST[0])}</span>`;
+const imgOk=s=>/^data:image\/(png|jpeg|webp);/.test(s||'');
+let db=null,downloads=null,mcp=null;
+
+function toast(t){const e=$('#toast'),host=document.querySelector('dialog[open]')||document.body;if(e.parentNode!==host)host.appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+const cfg=()=>Object.assign({},DEF,S.config||{});
+const tipos=()=>String(cfg().tipos).split(',').map(s=>s.trim()).filter(Boolean);
+const cli=id=>S.clientes.find(c=>c.id===id);
+const fill=(t,v)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]??'').replace(/\s+$/,'');
+function waUrl(phone,text){let d=digits(phone);if(d.length>=10&&d.length<=11)d='55'+d;return 'https://wa.me/'+d+'?text='+encodeURIComponent(text)}
+/* LGPD: o primeiro contato pelo WhatsApp é sempre o pedido de aceite */
+const lgOk=c=>!!c&&c.lgpdStatus==='aceito';
+const lgNo=c=>!!c&&(c.lgpdStatus==='recusado'||c.lgpdStatus==='revogado');
+const lgVars=()=>({marca:cfg().nome||'o nosso atendimento',linklgpd:cfg().linkLgpd?'\n\nTexto completo: '+cfg().linkLgpd:''});
+function waBtn(c,key,vars,label){if(!c||digits(c.whatsapp).length<10)return '';if(!key.startsWith('msgLgpd')&&!lgOk(c)){if(lgNo(c))return '<span class="pill bad">Sem aceite LGPD</span>';key='msgLgpd';label='Pedir aceite LGPD'}const txt=fill(cfg()[key],Object.assign({nome:(c.nome||'').split(' ')[0],negocio:cfg().nome?'— '+cfg().nome:'',link:cfg().linkAgenda},lgVars(),vars||{}));return `<a class="btn wa sm" target="_blank" rel="noopener" href="${esc(waUrl(c.whatsapp,txt))}">${esc(label)}</a>`}
+const live=a=>a.status!=='cancelado';
+const dayItems=d=>S.agenda.filter(a=>a.data===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const retornos=d=>S.clientes.filter(c=>c.retorno===d);
+const isOpen=d=>cfg().dias.map(Number).includes(dow(d));
+function stPill(a){const m={confirmado:'ok',concluido:'ok',faltou:'bad',cancelado:'bad'};return `<span class="pill ${m[a.status]||''}">${esc((STATUS.find(s=>s[0]===a.status)||STATUS[0])[1])}</span>`}
+
+/* ---------- marca ---------- */
+function lum(hex){const h=String(hex).replace('#','');if(h.length!==6)return 0;const c=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const inkOn=hex=>lum(hex)>.4?'#0f172a':'#ffffff';
+const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+function applyBrand(){const c=cfg(),r=document.documentElement.style;const b=okHex(c.cor)?c.cor:DEF.cor,a=okHex(c.destaque)?c.destaque:DEF.destaque;
+ r.setProperty('--brand',b);r.setProperty('--brandInk',inkOn(b));r.setProperty('--acc',a);r.setProperty('--accInk',inkOn(a));r.setProperty('--dot',lum(b)>.4?a:(lum(a)<.08?'#4ade80':a));
+ const L=$('#logo');if(/^data:image\/(png|jpeg|webp);/.test(c.logo||'')||/^(https:\/\/|\/)[^"'<>\s]+$/.test(c.logo||''))L.innerHTML=`<img alt="${esc(c.nome||'Logo')}" src="${c.logo}">`;else L.innerHTML=`<span>${esc(c.nome||'Seu negócio')}</span><i></i>`;
+ document.title=(c.nome?c.nome+' · ':'')+'Agenda e Clientes'}
+
+/* ---------- views ---------- */
+const V={};
+function agRow(a,showDate){const c=cli(a.clienteId);const vars={titulo:a.titulo,data:fdate(a.data),hora:a.hora};
+ return `<div class="row"><div class="when">${showDate?esc(fdate(a.data).slice(0,5))+'<br>':''}${esc(a.hora)}</div><div class="main"><div class="t">${esc(a.titulo)}${c?' · '+esc(c.nome):''}</div><div class="s">${esc(a.tipo||'')} · ${esc(a.duracao||30)} min ${stPill(a)}</div></div><div class="acts">${live(a)&&a.status!=='concluido'?waBtn(c,'msgLembrete',vars,'Lembrar'):''}<button class="btn sm" data-a="editAg" data-id="${esc(a.id)}">Abrir</button></div></div>`}
+function rtRow(c){const late=c.retorno<today();return `<div class="row"><div class="when">${esc(fdate(c.retorno).slice(0,5))}</div><div class="main"><div class="t">Retornar: ${esc(c.nome)}</div><div class="s">${esc(c.etapa||'')} ${late?'<span class="pill bad">Atrasado</span>':'<span class="pill w">Retorno</span>'}</div></div><div class="acts">${waBtn(c,'msgRetorno',{},'Chamar')}<button class="btn sm" data-a="rtFeito" data-id="${esc(c.id)}">Feito</button></div></div>`}
+V.hoje=()=>{const t=today(),lim=addDays(t,7),c=cfg();
+ const hoje=dayItems(t).filter(live),sem=S.agenda.filter(a=>live(a)&&a.data>t&&a.data<=lim).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+ const rts=S.clientes.filter(k=>k.retorno&&k.retorno<=t).sort((a,b)=>a.retorno.localeCompare(b.retorno));
+ const welcome=S.cfgLoaded&&!S.config?.nome?`<div class="welcome"><h2>Bem-vindo! Vamos deixar a agenda com a cara do seu negócio.</h2><p>Leva 2 minutos: nome, cores, logo e horário de atendimento.</p><div class="acts" style="margin-top:12px"><button class="btn go" data-v2="ajustes">Configurar agora</button></div></div>`:'';
+ return `${welcome}<h1>${esc(longDay(t))}</h1><p class="sub">${hoje.length?hoje.length+(hoje.length>1?' compromissos hoje':' compromisso hoje'):'Nenhum compromisso hoje'}${isOpen(t)?' · atendimento das '+esc(c.inicio)+' às '+esc(c.fim):' · dia sem atendimento'}</p>
+ <div class="kpis"><div class="kpi"><b>${hoje.length}</b><span>hoje</span></div><div class="kpi"><b>${sem.length}</b><span>próximos 7 dias</span></div><div class="kpi ${rts.length?'alert':''}"><b>${rts.length}</b><span>retornos para fazer</span></div><div class="kpi"><b>${S.clientes.filter(k=>k.etapa==='Em conversa'||k.etapa==='Proposta enviada').length}</b><span>em negociação</span></div>${modOn('posts')?`<div class="kpi"><b>${S.posts.filter(p=>p.status==='Aguardando aprovação').length}</b><span>posts para aprovar</span></div>`:''}${hojeKpis()}</div>
+ <div class="grid2"><section class="box"><h2>Agenda de hoje<button class="btn go sm sp" data-a="novoAg" data-d="${t}">+ Agendar</button></h2>${hoje.length?hoje.map(a=>agRow(a)).join(''):'<p class="empty">Livre por hoje. Veja os horários disponíveis no Calendário.</p>'}</section>
+ <section class="box"><h2>Retornos para fazer</h2>${rts.length?rts.map(rtRow).join(''):'<p class="empty">Nenhum retorno pendente. Na ficha do cliente, marque uma data de retorno para não esquecer ninguém.</p>'}</section>
+ <section class="box"><h2>Próximos 7 dias</h2>${sem.length?sem.map(a=>agRow(a,1)).join(''):'<p class="empty">Nada marcado na próxima semana.</p>'}</section>
+ ${modOn('posts')?`<section class="box"><h2>Posts da semana<button class="btn sm sp" data-a="novoPost" data-d="${t}">+ Post</button></h2>${(()=>{const l=S.posts.filter(p=>p.status!=='Publicado'&&p.data>=t&&p.data<=lim).sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));return l.length?l.map(p=>postRow(p).replace('<div class="when">','<div class="when">'+esc(fdate(p.data).slice(0,5))+'<br>')).join(''):'<p class="empty">Nenhum post programado para esta semana.</p>'})()}</section>`:''}${hojeBoxes()}
+ ${mcp?`<section class="box"><h2>Agendados online (Calendly)<button class="btn sm sp" data-a="calendly">Buscar</button></h2><div id="cly"><p class="empty">Toque em Buscar para ver quem marcou pelo seu link do Calendly.</p></div></section>`:''}</div>`};
+
+V.calendario=()=>{const[y,m]=S.mes.split('-').map(Number);const first=S.mes+'-01',off=dow(first),dim=new Date(Date.UTC(y,m,0)).getUTCDate(),tot=Math.ceil((off+dim)/7)*7,t=today();
+ const label=new Date(Date.UTC(y,m-1,1)).toLocaleDateString('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'});
+ let cells='';for(let i=0;i<tot;i++){const d=addDays(first,i-off),its=dayItems(d),rts=retornos(d);const cls=['cell',d.slice(0,7)!==S.mes?'out':'',d===t?'today':'',d===S.sel?'sel':'',isOpen(d)?'':'closed'].join(' ');
+  const ps=dayPosts(d);
+  const all=its.map(a=>{const c=cli(a.clienteId);return `<span class="ev ${live(a)?'':'x'}">${esc(a.hora)} ${esc(c?c.nome.split(' ')[0]:a.titulo)}</span>`}).concat(ps.map(p=>`<span class="ev post">${esc(p.hora||'')} Post ${esc(p.rede==='Facebook'?'FB':p.rede==='Instagram'?'IG':'IG+FB')}</span>`),rts.map(c=>`<span class="ev rt">↺ ${esc(c.nome.split(' ')[0])}</span>`));
+  const chips=all.slice(0,3).join(''),extra=all.length-3;
+  cells+=`<button class="${cls}" data-a="dia" data-d="${d}" aria-label="${esc(longDay(d))}, ${its.filter(live).length} compromissos, ${ps.length} posts"><span class="n">${+d.slice(8)}</span>${chips}${extra>0?`<span class="more">+${extra}</span>`:''}<span class="dots">${its.filter(live).slice(0,3).map(()=>'<i></i>').join('')}${ps.length?'<i class="post"></i>':''}${rts.length?'<i class="rt"></i>':''}</span></button>`}
+ return `<div class="cal"><section><div class="calh"><h2>${esc(label)}</h2><button class="btn sm" data-a="mes" data-n="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-a="hojeCal">Hoje</button><button class="btn sm" data-a="mes" data-n="1" aria-label="Próximo mês">›</button></div>
+ <div class="wk">${DIAS.map(d=>`<span>${d}</span>`).join('')}</div><div class="mg">${cells}</div>
+ <div class="legend"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Compromisso</span><span><i style="background:var(--postbg);border:1px solid var(--post)"></i>Post nas redes</span><span><i style="background:var(--warnbg);border:1px solid var(--warn)"></i>Retorno a fazer</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Dia sem atendimento</span></div></section>
+ <section class="box day" id="day">${dayPanel(S.sel)}</section></div>`};
+function freeSlots(d){if(!isOpen(d))return[];const c=cfg(),dur=+c.duracao||30,busy=dayItems(d).filter(live).map(a=>[toMin(a.hora),toMin(a.hora)+(+a.duracao||30)]);const out=[];const now=d===today()?toMin(nowHM()):-1;
+ for(let m=toMin(c.inicio);m+dur<=toMin(c.fim);m+=dur){if(m<=now)continue;if(!busy.some(([s,e])=>m<e&&m+dur>s))out.push(toHM(m))}return out}
+function postRow(p){return `<div class="row"><div class="when">${esc(p.hora||'')}</div><div class="main"><div class="t">Post · ${esc(p.rede)}</div><div class="s">${esc((p.legenda||'').slice(0,70))} ${pPill(p)}</div></div><button class="btn sm" data-a="editPost" data-id="${esc(p.id)}">Abrir</button></div>`}
+function dayPanel(d){const its=dayItems(d),rts=retornos(d),fs=freeSlots(d),past=d<today(),ps=dayPosts(d);
+ return `<h2>${esc(longDay(d))}<button class="btn go sm sp" data-a="novoAg" data-d="${d}">+ Agendar</button></h2>
+ ${its.length?its.map(a=>agRow(a)).join(''):'<p class="empty">Nenhum compromisso neste dia.</p>'}${rts.map(rtRow).join('')}${ps.map(postRow).join('')}
+ ${past?'':`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="novoPost" data-d="${d}">+ Post neste dia</button></div>`}
+ ${past?'':isOpen(d)?`<h3 style="margin:16px 0 4px;font-size:16px">Horários livres</h3>${fs.length?`<div class="slots">${fs.map(h=>`<button class="slot" data-a="slot" data-d="${d}" data-h="${h}">${h}</button>`).join('')}</div><p class="note">Toque num horário para marcar.</p>`:'<p class="empty">Dia lotado.</p>'}`:'<p class="note">Dia sem atendimento, pelos seus Ajustes. Ainda dá para agendar com o botão acima.</p>'}`}
+
+V.clientes=()=>{const q=S.q.toLowerCase();const l=S.clientes.filter(c=>(!S.et||c.etapa===S.et)&&(!q||[c.nome,c.empresa,c.whatsapp,c.email].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+ return `<div class="toolbar"><input id="busca" placeholder="Buscar por nome, empresa ou telefone" value="${esc(S.q)}" aria-label="Buscar clientes"><button class="btn go" data-a="novoCli">+ Novo cliente</button></div>
+ <div class="chips" style="margin-bottom:14px"><button class="${S.et?'':'on'}" data-a="et" data-e="">Todos (${S.clientes.length})</button>${ETAPAS.map(e=>`<button class="${S.et===e?'on':''}" data-a="et" data-e="${esc(e)}">${esc(e)} (${S.clientes.filter(c=>c.etapa===e).length})</button>`).join('')}</div>
+ <section class="box">${l.length?l.map(c=>{const nx=S.agenda.filter(a=>a.clienteId===c.id&&live(a)&&a.data>=today()).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora))[0];return `<div class="row"><div class="main"><div class="t">${esc(c.nome)}${c.empresa?' · '+esc(c.empresa):''}</div><div class="s">${esc(c.whatsapp||'sem telefone')} · <span class="pill ${c.etapa==='Cliente'?'ok':''}">${esc(c.etapa||ETAPAS[0])}</span>${lgOk(c)?'':lgNo(c)?' <span class="pill bad">Sem aceite LGPD</span>':' <span class="pill w">LGPD pendente</span>'}${nx?' · próximo: '+esc(fdate(nx.data).slice(0,5))+' '+esc(nx.hora):''}${c.retorno?' · retorno '+esc(fdate(c.retorno).slice(0,5)):''}</div></div><div class="acts">${waBtn(c,'msgAgendar',{},'Enviar link de agenda').replace('btn wa sm','btn sm')}<button class="btn sm" data-a="abrirCli" data-id="${esc(c.id)}">Abrir</button></div></div>`}).join(''):`<p class="empty">${S.clientes.length?'Ninguém encontrado com esse filtro.':'Nenhum cliente ainda. Toque em "+ Novo cliente" para começar.'}</p>`}</section>`};
+
+V.ajustes=()=>{const c=cfg();return `${S.config?.nome?'':'<div class="welcome"><h2>Configure o seu negócio</h2><p>Preencha e toque em Salvar. Dá para mudar tudo depois.</p></div>'}
+ <div class="grid2"><section class="box"><h2>Seu negócio</h2><div class="form"><label class="full">Nome do negócio<input id="cNome" value="${esc(c.nome)}" placeholder="Ex.: Studio Bella Curitiba"></label>
+ <label>Cor principal<input id="cCor" type="color" value="${esc(okHex(c.cor)?c.cor:DEF.cor)}"></label><label>Cor dos botões<input id="cDest" type="color" value="${esc(okHex(c.destaque)?c.destaque:DEF.destaque)}"></label>
+ <label class="full">Logo (opcional)<input id="cLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>${c.logo?'<div class="full"><button class="btn sm danger" data-a="rmLogo">Tirar logo</button></div>':''}
+ <div class="full"><span class="note">Prévia do topo</span><div class="preview" id="prev"></div></div>
+ <label>WhatsApp do negócio<input id="cWa" inputmode="tel" value="${esc(c.whatsapp)}" placeholder="(41) 99999-9999"></label><label>Link de agendamento online<input id="cLink" value="${esc(c.linkAgenda)}" placeholder="https://calendly.com/..."></label><label class="full">Link da página de privacidade / LGPD (opcional)<input id="cLgpd" value="${esc(c.linkLgpd||'')}" placeholder="https://..."></label></div><p class="note">O link entra na mensagem de explicação da LGPD, para quem quiser ler o texto completo. A jr•mkt IA pode preparar essa página para o seu negócio.</p></section>
+ <section class="box"><h2>Horário de atendimento</h2><div class="days" id="cDias">${DIAS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${c.dias.map(Number).includes(i)?'checked':''}>${d}</label>`).join('')}</div>
+ <div class="form" style="margin-top:12px"><label>Abre às<input id="cIni" type="time" value="${esc(c.inicio)}"></label><label>Fecha às<input id="cFim" type="time" value="${esc(c.fim)}"></label><label>Duração padrão (min)<input id="cDur" inputmode="numeric" value="${esc(c.duracao)}"></label><label class="full">Tipos de compromisso (separados por vírgula)<input id="cTipos" value="${esc(c.tipos)}"></label></div></section>
+ <section class="box"><h2>Posts nas redes</h2><div class="form"><label class="full">Assinatura padrão dos posts (vai no fim da legenda)<textarea id="cAss" placeholder="Ex.: Agende pelo WhatsApp: https://wa.me/5541...">${esc(c.assinatura??'')}</textarea></label><label>Instagram do negócio<input id="cIg" value="${esc(c.instagram)}" placeholder="@seunegocio"></label><label>Página do Facebook<input id="cFb" value="${esc(c.facebook)}" placeholder="Nome da página"></label></div><p class="note">Se deixar a assinatura vazia e tiver o WhatsApp do negócio preenchido, o link do WhatsApp entra sozinho no fim de cada legenda.</p></section>
+ ${ajExtra()}<section class="box"><h2>Ajuda e cópia de segurança</h2>
+ <details><summary>Como marcar um horário</summary><p>No Calendário, toque no dia e depois num horário livre. Escolha o cliente (ou cadastre na hora) e salve. Para lembrar o cliente, toque em "Lembrar": o WhatsApp abre com a mensagem pronta.</p></details>
+ <details><summary>Como não esquecer de chamar alguém</summary><p>Na ficha do cliente, preencha "Retornar em". No dia, ele aparece em "Hoje" e no Calendário, em amarelo. Depois de chamar, toque em "Feito".</p></details>
+ <details><summary>Usar no celular ou como aplicativo</summary><p>Abra o endereço deste sistema no navegador do celular e entre com seu e-mail e senha. Para virar um ícone na tela: no iPhone, toque em Compartilhar e em "Adicionar à Tela de Início"; no Android, toque nos três pontinhos e em "Adicionar à tela inicial". No computador, o Chrome e o Edge oferecem "Instalar" na barra de endereço.</p></details>
+ <details><summary>Segurança dos dados</summary><p>Cada pessoa entra com e-mail e senha próprios e só enxerga os dados deste negócio. Os dados trafegam criptografados e ficam num banco de dados no Brasil. Toda criação, alteração ou exclusão fica registrada com quem fez e quando. Não compartilhe sua senha; se alguém sair da equipe, peça para a jr•mkt IA remover o acesso.</p></details>
+ <details><summary>Aceite da LGPD no primeiro contato</summary><p>A lei de proteção de dados (LGPD) pede autorização para usar os dados de cada cliente. Por isso, enquanto um cliente não tiver o aceite registrado, todo botão de WhatsApp abre primeiro o pedido de aceite, com o link da política de privacidade e o pedido para responder SIM. Se a pessoa responder SIM, toque em "Registrar aceite". Se ela tiver dúvidas sobre a lei, abra a ficha e toque em "Enviar explicação da lei". Os textos podem ser ajustados na aba WhatsApp. Peça para um advogado revisar os textos do seu negócio.</p></details>
+ <details><summary>Mandar a mesma mensagem para vários clientes</summary><p>Na aba WhatsApp, escreva a mensagem, escolha os clientes e toque em "Preparar envio". Aparece um botão por cliente: cada toque abre a conversa com o texto pronto, já com o nome da pessoa.</p></details>
+ <details><summary>Programar um post</summary><p>Na aba Posts, toque em "+ Novo post", coloque a imagem, a legenda, a rede e o dia. Ele aparece no Calendário em azul. Na hora de postar, abra o post, toque em "Copiar legenda" e "Baixar imagem", publique no Instagram ou Facebook e marque como "Publicado".</p></details>
+ <details><summary>Do orçamento ao contrato assinado</summary><p>Em Vendas, toque em "+ Novo orçamento", escolha o cliente e os itens (os preços vêm de Ajustes, em Serviços e produtos). Toque em "Salvar e gerar contrato": o contrato sai pronto com os dados do cliente, os itens, o valor e as parcelas. Confira o texto, toque em "Assinar na tela" e entregue o aparelho para o cliente preencher nome e CPF, marcar o aceite da LGPD e assinar com o dedo. O contrato assinado fica na ficha do cliente e as parcelas entram no Financeiro.</p></details>
+ <details><summary>Financeiro: custos, gastos e entradas</summary><p>No Financeiro, lance cada saída (aluguel, fornecedores, salários, impostos) e cada entrada que não veio de contrato. Contas fixas podem se repetir todo mês. Quando pagar ou receber, toque em "Paguei" ou "Recebi". O painel mostra o saldo do mês, o que falta receber e pagar, os atrasados e para onde foi o dinheiro.</p></details>
+ <details><summary>Clínicas e dados de saúde</summary><p>Esta ferramenta organiza agenda, contratos e finanças. Ela não é prontuário eletrônico: não guarde aqui diagnósticos, evolução clínica ou exames, que têm regras próprias dos conselhos profissionais.</p></details>
+ <details><summary>Levar compromissos para o Google Agenda</summary><p>Abra o compromisso e toque em "Google Agenda". O evento é criado na sua agenda do Google com data e hora.</p></details>
+ <div class="acts" style="margin-top:12px"><button class="btn" data-a="backup">Copiar cópia de segurança</button>${downloads?'<button class="btn" data-a="csv">Baixar clientes (planilha)</button>':''}</div></section></div>
+ <div class="acts" style="margin-top:18px;justify-content:flex-end"><button class="btn go" data-a="saveCfg" style="min-width:200px">Salvar ajustes</button></div>`};
+/* ---------- WhatsApp ---------- */
+const MSGS=[['msgLgpd','Pedido de aceite LGPD (primeiro contato)'],['msgLgpdTexto','Explicação da LGPD (se tiver dúvidas)'],['msgLgpdOk','Aceite confirmado (se responder SIM)'],['msgLembrete','Lembrete de horário'],['msgAgendar','Enviar link de agenda'],['msgRetorno','Retomar contato'],['msgOrcamento','Envio de orçamento'],['msgContrato','Contrato assinado (confirmação)']];
+const bulkTxt=k=>fill(lgOk(k)||String(S.waTxt).startsWith(String(cfg().msgLgpd).slice(0,40))?S.waTxt:cfg().msgLgpd,waVars(k));
+const getMx=()=>S.mx??(cfg().modelos||[]).map(x=>({nome:x.nome,texto:x.texto}));
+const readMx=()=>{if(!$('#mxBox'))return getMx();return [...document.querySelectorAll('#mxBox .mx')].map(r=>({nome:r.querySelector('input').value.trim(),texto:r.querySelector('textarea').value}))};
+const waVars=c=>Object.assign({nome:(c.nome||'').split(' ')[0],negocio:cfg().nome?'— '+cfg().nome:'',link:cfg().linkAgenda,titulo:'',data:'',hora:''},lgVars());
+V.whatsapp=()=>{const c=cfg(),com=S.clientes.filter(k=>digits(k.whatsapp).length>=10&&(!S.waEt||k.etapa===S.waEt)).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));const mx=getMx();
+ const go=S.waGo?S.clientes.filter(k=>S.waSel.has(k.id)&&digits(k.whatsapp).length>=10):[];
+ return `<div class="grid2"><section class="box"><h2>Mensagem para vários clientes</h2>
+ <div class="chips" style="margin-bottom:8px">${MSGS.map(([k,n])=>`<button data-a="useTpl" data-k="${k}">${esc(n)}</button>`).join('')}${mx.map((x,i)=>`<button data-a="useTpl" data-x="${i}">${esc(x.nome||'Modelo '+(i+1))}</button>`).join('')}</div>
+ <label>Mensagem<textarea id="waTxt" placeholder="Ex.: Olá, {nome}! Esta semana temos horários livres na quinta e sexta. Quer reservar o seu?">${esc(S.waTxt)}</textarea></label><p class="note">{nome} vira o primeiro nome de cada cliente. Também vale {link} (seu link de agenda) e {negocio}.</p>
+ <div class="toolbar" style="margin:10px 0 6px"><select id="waEt" aria-label="Filtrar por etapa"><option value="">Todas as etapas</option>${ETAPAS.map(e=>`<option ${S.waEt===e?'selected':''}>${esc(e)}</option>`).join('')}</select><button class="btn sm" data-a="waAll">Marcar todos</button><button class="btn sm" data-a="waNone">Desmarcar</button></div>
+ <div class="list" id="waList">${com.length?com.map(k=>`<label><input type="checkbox" value="${esc(k.id)}" ${S.waSel.has(k.id)?'checked':''}>${esc(k.nome)} <span class="note">${esc(k.etapa||'')}</span></label>`).join(''):'<p class="empty">Nenhum cliente com WhatsApp neste filtro.</p>'}</div>
+ <div class="acts" style="margin-top:12px"><button class="btn go" data-a="waPrep">Preparar envio (${S.waSel.size})</button></div></section>
+ <section class="box"><h2>Envio${go.length?` <span class="pill">${go.filter(k=>S.waSent.has(k.id)).length} de ${go.length}</span>`:''}${go.length?'<button class="btn sm sp" data-a="waReset">Recomeçar</button>':''}</h2>${go.length?go.map(k=>`<div class="row ${S.waSent.has(k.id)?'sent':''}"><div class="main"><div class="t">${esc(k.nome)}</div><div class="s" style="white-space:pre-wrap">${lgOk(k)||lgNo(k)?'':'<span class="pill w">Sem aceite: vai o pedido da LGPD</span> '}${esc(bulkTxt(k).slice(0,90))}</div></div>${lgNo(k)?'<span class="pill bad">Sem aceite LGPD</span>':`<a class="btn wa sm" data-wa="${esc(k.id)}" target="_blank" rel="noopener" href="${esc(waUrl(k.whatsapp,bulkTxt(k)))}">${S.waSent.has(k.id)?'Abrir de novo':(lgOk(k)?'Abrir conversa':'Pedir aceite LGPD')}</a>`}</div>`).join('')+'<p class="note">Cada botão abre a conversa com o texto pronto. Toque em enviar no WhatsApp e volte para o próximo. Mande aos poucos: muitas mensagens iguais de uma vez podem bloquear o número.</p>':'<p class="empty">Escreva a mensagem, marque os clientes e toque em "Preparar envio".</p>'}</section>
+ <section class="box"><h2>Modelos de mensagem</h2><p class="note" style="margin-top:0">Usados nos botões da agenda e dos clientes. Pode usar {nome}, {titulo}, {data}, {hora}, {link} e {negocio}. Nos textos da LGPD também valem {marca} (nome do negócio) e {linklgpd} (link da sua página de privacidade, se tiver).</p><p class="note"><b>Regra da LGPD:</b> enquanto o cliente não tiver o aceite registrado na ficha, todo botão de WhatsApp abre primeiro o pedido de aceite. Se ele responder SIM, toque em "Registrar aceite" na ficha dele; se tiver dúvidas, mande a explicação.</p>
+ ${MSGS.map(([k,n])=>`<label style="margin-top:10px">${esc(n)}<textarea data-m="${k}">${esc(c[k])}</textarea></label>`).join('')}
+ <div id="mxBox">${mx.map((x,i)=>`<div class="mx" style="margin-top:14px;display:grid;gap:6px"><div class="toolbar" style="margin:0"><input value="${esc(x.nome)}" placeholder="Nome do modelo" aria-label="Nome do modelo"><button class="btn sm danger" data-a="rmMx" data-i="${i}">Tirar</button></div><textarea aria-label="Texto do modelo">${esc(x.texto)}</textarea></div>`).join('')}</div>
+ <div class="acts" style="margin-top:12px"><button class="btn" data-a="addMx">+ Novo modelo</button><button class="btn go" data-a="saveMsgs">Salvar modelos</button></div></section>
+ <section class="box"><h2>Atendimento automático</h2><p style="margin-top:0">Esta aba prepara as mensagens e abre o WhatsApp para você enviar. Um robô que responde sozinho, 24 horas, precisa da API oficial do WhatsApp Business ligada ao seu número.</p><p class="note">Quer ligar o atendimento automático? Fale com a jr•mkt IA.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5541999173763">Falar com a jr•mkt IA</a></section></div>`};
+
+/* ---------- Posts ---------- */
+const sigTxt=()=>{const c=cfg();if(c.assinatura)return c.assinatura;const d=digits(c.whatsapp);return d.length>=10?'Fale com a gente no WhatsApp: https://wa.me/'+(d.length<=11?'55'+d:d):''};
+const finalTxt=p=>(p.legenda||'')+(p.assinar!==false&&sigTxt()?'\n\n'+sigTxt():'');
+V.posts=()=>{const t=today(),f=S.pf;let l=S.posts.slice();if(f==='ativos')l=l.filter(p=>p.status!=='Publicado');if(f==='aprovar')l=l.filter(p=>p.status==='Aguardando aprovação');if(f==='publicados')l=l.filter(p=>p.status==='Publicado');
+ l.sort((a,b)=>f==='publicados'?(b.data||'').localeCompare(a.data||''):(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));
+ return `<div class="toolbar"><button class="btn go" data-a="novoPost" data-d="${t}">+ Novo post</button><div class="chips">${[['ativos','A publicar'],['aprovar','Para aprovar'],['publicados','Publicados'],['todos','Todos']].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="pf" data-f="${k}">${n}</button>`).join('')}</div></div>
+ ${l.length?`<div class="posts">${l.map(p=>`<article class="pc"><div class="img">${imgOk(p.imagem)?`<img alt="Imagem do post" src="${p.imagem}">`:'Sem imagem'}</div><div class="bd"><div class="s">${esc(fdate(p.data))}${p.hora?' · '+esc(p.hora):''} · ${esc(p.rede)}${p.data<t&&p.status!=='Publicado'?' <span class="pill bad">Atrasado</span>':''}</div><div>${pPill(p)}</div><div class="cap">${esc(p.legenda)}</div><div class="acts" style="margin-top:auto"><button class="btn sm" data-a="editPost" data-id="${esc(p.id)}">Abrir</button></div></div></article>`).join('')}</div>`:'<section class="box"><p class="empty">Nenhum post aqui. Toque em "+ Novo post" para programar o primeiro.</p></section>'}
+ <p class="note" style="margin-top:14px">Os posts ficam programados aqui e aparecem no Calendário. A publicação é feita por você: copie a legenda, baixe a imagem e poste no Instagram ou no Facebook. Publicar sozinho exige ligar a conta Meta do negócio por uma ferramenta externa.</p>`};
+let pendingImg=null;
+function postForm(p){p=p||{};pendingImg=null;const cnt=()=>{const e=$('#pCnt');if(e)e.textContent=finalTxt({legenda:$('#pLeg').value,assinar:$('#pAss').checked}).length+' de 2.200 caracteres (limite do Instagram)'};
+ openD(p.id?'Post':'Novo post',`<div class="form"><label>Rede<select id="pRede">${opts(REDES,p.rede||REDES[0])}</select></label><label>Situação<select id="pSt">${opts(PST,p.status||PST[0])}</select></label><label>Dia<input id="pData" type="date" value="${esc(p.data||S.sel)}"></label><label>Horário<input id="pHora" type="time" value="${esc(p.hora||'11:00')}"></label>
+ <label class="full">Imagem<input id="pImg" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="full" id="pPrev">${imgOk(p.imagem)?`<img class="pimg" alt="Imagem do post" src="${p.imagem}">`:''}</div>
+ <label class="full">Legenda<textarea id="pLeg" style="min-height:160px" placeholder="Escreva o texto do post">${esc(p.legenda)}</textarea></label>
+ <label class="full" style="flex-direction:row;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="pAss" style="width:20px;min-height:20px" ${p.assinar===false?'':'checked'}> Colocar a assinatura no fim${sigTxt()?'':' (preencha em Ajustes)'}</label></div><p class="note" id="pCnt"></p>
+ ${p.id?`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="copyPost" data-id="${esc(p.id)}">Copiar legenda</button>${downloads&&imgOk(p.imagem)?`<button class="btn sm" data-a="dlImg" data-id="${esc(p.id)}">Baixar imagem</button>`:''}<a class="btn sm" target="_blank" rel="noopener" href="https://www.instagram.com/">Abrir Instagram</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.facebook.com/">Abrir Facebook</a>${p.status!=='Publicado'?`<button class="btn sm go" data-a="pubPost" data-id="${esc(p.id)}">Marcar como publicado</button>`:''}</div>`:''}`,
+ `${p.id?`<button class="btn danger" data-a="del" data-col="posts" data-id="${esc(p.id)}">Excluir</button>`:''}<button class="btn go" data-a="savePost" data-id="${esc(p.id||'')}">Salvar</button>`);
+ $('#pLeg').addEventListener('input',cnt);$('#pAss').addEventListener('change',cnt);cnt()}
+function readImg(file,maxW,type,cb){if(!file)return;if(file.size>15e6){toast('Imagem muito grande. Use uma de até 15 MB.');return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,maxW/im.width);const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)}x.drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL(type,.82))};im.onerror=()=>toast('Não consegui ler essa imagem.');im.src=fr.result};fr.readAsDataURL(file)}
+function dataBlob(u){const[h,b]=u.split(',');const bin=atob(b),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:h.slice(5).split(';')[0]})}
+
+function preview(){const p=$('#prev');if(!p)return;const b=val('cCor')||DEF.cor,a=val('cDest')||DEF.destaque;p.style.background=b;p.style.color=inkOn(b);const lg=pendingLogo??cfg().logo;p.innerHTML=(/^data:image\//.test(lg||'')?`<img src="${lg}" alt="" style="max-height:36px;max-width:150px">`:`<b style="font:700 20px 'Space Grotesk',sans-serif">${esc(val('cNome')||'Seu negócio')}</b>`)+`<span class="btn sm" style="margin-left:auto;background:${a};border-color:${a};color:${inkOn(a)}">+ Agendar</span>`}
+let pendingLogo=null;
+
+const TABS=()=>[['hoje','Hoje'],['calendario','Calendário','Agenda'],['clientes','Clientes'],['vendas','Vendas'],['financeiro','Financeiro','Caixa'],['whatsapp','WhatsApp'],['posts','Posts'],['ajustes','Ajustes']].filter(t=>!MODS.some(m=>m[0]===t[0])||modOn(t[0]));
+function render(){applyBrand();if(!TABS().some(t=>t[0]===S.view))S.view='hoje';$('#nav').innerHTML=TABS().map(([v,l,s])=>`<button data-v="${v}" class="${v===S.view?'on':''}">${s?`<span class="lg">${l}</span><span class="sh">${s}</span>`:l}</button>`).join('');$('#view').innerHTML=V[S.view]();if(S.view==='ajustes')preview()}
+
+/* ---------- formulários ---------- */
+const dlg=$('#dlg');let afterClose=null;
+function openD(t,body,foot){$('#dlgT').textContent=t;$('#dlgB').innerHTML=body;$('#dlgF').innerHTML=foot||'';if(!dlg.open)dlg.showModal();$('#dlgB').scrollTop=0}
+$('#dlgX').onclick=()=>dlg.close();
+dlg.addEventListener('close',()=>{const f=afterClose;afterClose=null;render();if(f)f()});
+const opts=(arr,sel)=>arr.map(v=>`<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+const cliOpts=sel=>'<option value="">Sem cliente</option><option value="__novo">+ Cadastrar cliente novo</option>'+S.clientes.slice().sort((a,b)=>(a.nome||'').localeCompare(b.nome||'')).map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(c.nome)}</option>`).join('');
+const val=id=>($('#'+id)?.value||'').trim();
+async function save(col,id,data){if(!db){toast('Entre na sua conta para salvar.');return null}try{if(id){await db.doc(col+'/'+id).set(data);return id}const r=db.collection(col).doc();await r.set(data);return r.id}catch(e){toast(e&&e.code==='quota_exceeded'?'Limite de armazenamento atingido.':'Não foi possível salvar. Tente de novo.');return null}}
+
+function agForm(a){a=a||{};const c=cfg(),tp=tipos();
+ openD(a.id?'Compromisso':'Novo compromisso',`<div class="form"><label class="full">Cliente<select id="fCli">${cliOpts(a.clienteId)}</select></label><div class="full form" id="novoCliBox" hidden><label>Nome do cliente<input id="fNNome"></label><label>WhatsApp<input id="fNWa" inputmode="tel" placeholder="(41) 99999-9999"></label></div>
+ <label>O que é<input id="fTit" value="${esc(a.titulo||tp[0]||'Atendimento')}"></label><label>Tipo<select id="fTipo">${opts(tp.includes(a.tipo)||!a.tipo?tp:tp.concat(a.tipo),a.tipo||tp[0])}</select></label>
+ <label>Data<input id="fData" type="date" value="${esc(a.data||S.sel)}"></label><label>Hora<input id="fHora" type="time" value="${esc(a.hora||c.inicio)}"></label><label>Duração (min)<input id="fDur" inputmode="numeric" value="${esc(a.duracao||c.duracao)}"></label><label>Situação<select id="fSt">${STATUS.map(([v,t])=>`<option value="${v}" ${a.status===v?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label class="full">Anotações<textarea id="fObs" placeholder="Ex.: trazer documentos, endereço, combinado">${esc(a.obs)}</textarea></label></div><p class="note w" id="agNote"></p>
+ ${a.id?`<div class="acts" style="margin-top:6px">${waBtn(cli(a.clienteId),'msgLembrete',{titulo:a.titulo,data:fdate(a.data),hora:a.hora},'Lembrar no WhatsApp')}<a class="btn sm" target="_blank" rel="noopener" href="${esc(gcal(a))}">Google Agenda</a>${downloads?`<button class="btn sm" data-a="ics" data-id="${esc(a.id)}">Calendário do celular (.ics)</button>`:''}</div>`:''}`,
+ `${a.id?`<button class="btn danger" data-a="del" data-col="agenda" data-id="${esc(a.id)}">Excluir</button>`:''}<button class="btn go" data-a="saveAg" data-id="${esc(a.id||'')}">Salvar</button>`);
+ const chk=()=>{const d=val('fData'),h=val('fHora'),dur=+val('fDur')||30,s=toMin(h);const msg=[];if(d&&!isOpen(d))msg.push('Esse dia está marcado como sem atendimento.');else if(h&&(s<toMin(c.inicio)||s+dur>toMin(c.fim)))msg.push('Fora do horário de atendimento ('+c.inicio+' às '+c.fim+').');
+  const cf=S.agenda.filter(x=>x.id!==a.id&&x.data===d&&live(x)&&s<toMin(x.hora)+(+x.duracao||30)&&s+dur>toMin(x.hora));if(cf.length)msg.push('Choca com: '+cf.map(x=>x.hora+' '+(cli(x.clienteId)?.nome||x.titulo)).join(', ')+'.');$('#agNote').textContent=msg.join(' ')};
+ ['fData','fHora','fDur'].forEach(i=>$('#'+i).addEventListener('input',chk));$('#fCli').onchange=()=>{$('#novoCliBox').hidden=val('fCli')!=='__novo'};chk()}
+function cliForm(c){c=c||{};const hist=c.id?S.agenda.filter(a=>a.clienteId===c.id).sort((a,b)=>(b.data+b.hora).localeCompare(a.data+a.hora)):[];
+ openD(c.id?c.nome:'Novo cliente',`<div class="form"><label>Nome<input id="fNome" value="${esc(c.nome)}" autocomplete="off"></label><label>WhatsApp<input id="fWa" inputmode="tel" placeholder="(41) 99999-9999" value="${esc(c.whatsapp)}"></label><label>Empresa (opcional)<input id="fEmp" value="${esc(c.empresa)}"></label><label>E-mail (opcional)<input id="fEm" type="email" value="${esc(c.email)}"></label><label>Etapa<select id="fEt">${opts(ETAPAS,c.etapa||ETAPAS[0])}</select></label><label>Retornar em<input id="fRt" type="date" value="${esc(c.retorno)}"></label>${extrasHtml(c)}<label class="full">Anotações<textarea id="fObs" placeholder="Preferências, o que foi conversado, próximos passos">${esc(c.obs)}</textarea></label></div>
+ ${c.id?`<h3 style="margin:18px 0 4px;font-size:16px">LGPD</h3><p class="note" style="margin:0 0 8px">${lgOk(c)?'<span class="pill ok">Aceite registrado em '+esc(new Date(c.lgpdAceite||c.lgpdData).toLocaleDateString('pt-BR'))+'</span>':c.lgpdStatus==='recusado'?'<span class="pill bad">Não aceitou</span> Não envie outras mensagens, a não ser que a pessoa peça.':c.lgpdStatus==='revogado'?'<span class="pill bad">Cancelou o aceite</span> Apague os dados que não forem obrigatórios por lei.':'<span class="pill w">Aceite pendente</span> O primeiro contato pelo WhatsApp é o pedido de aceite. Quando a pessoa responder 1, toque em "Registrar aceite".'}</p><div class="acts">${waBtn(c,'msgLgpd',{},'Pedir aceite')}${waBtn(c,'msgLgpdTexto',{},'Enviar explicação da lei')}${lgOk(c)?waBtn(c,'msgLgpdOk',{},'Confirmar aceite'):''}<button class="btn sm go" data-a="lgSet" data-s="aceito" data-id="${esc(c.id)}">Registrar aceite</button><button class="btn sm" data-a="lgSet" data-s="recusado" data-id="${esc(c.id)}">Não aceitou</button><button class="btn sm danger" data-a="lgSet" data-s="revogado" data-id="${esc(c.id)}">Cancelou o aceite</button></div><div class="acts" style="margin-top:14px">${waBtn(c,'msgAgendar',{},'Enviar link de agenda')}${waBtn(c,'msgRetorno',{},'Retomar contato')}<button class="btn sm go" data-a="agDe" data-id="${esc(c.id)}">+ Agendar para este cliente</button></div><h3 style="margin:18px 0 4px;font-size:16px">Histórico de horários</h3>${hist.length?hist.map(a=>agRow(a,1)).join(''):'<p class="empty">Nenhum horário ainda.</p>'}${cliVendas(c)}`:''}`,
+ `${c.id?`<button class="btn danger" data-a="del" data-col="clientes" data-id="${esc(c.id)}">Excluir</button>`:''}<button class="btn go" data-a="saveCli" data-id="${esc(c.id||'')}">Salvar cliente</button>`)}
+function askDel(col,id){openD({clientes:'Excluir cliente?',posts:'Excluir post?',orcamentos:'Excluir orçamento?',contratos:'Excluir contrato cancelado?',financeiro:'Excluir lançamento?'}[col]||'Excluir compromisso?','<p>Essa ação não pode ser desfeita.</p>',`<button class="btn" data-a="fechar">Cancelar</button><button class="btn danger" data-a="delOk" data-col="${esc(col)}" data-id="${esc(id)}">Excluir</button>`)}
+
+/* ---------- calendário externo ---------- */
+function utc(d,h,add){return new Date(new Date(d+'T'+(h||'09:00')+':00-03:00').getTime()+(add||0)*6e4).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
+function gcal(a){const c=cli(a.clienteId);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((a.titulo||'')+(c?' – '+c.nome:''))+'&dates='+utc(a.data,a.hora)+'/'+utc(a.data,a.hora,+a.duracao||30)+'&details='+encodeURIComponent((c&&c.whatsapp?'WhatsApp '+c.whatsapp+'\n':'')+(a.obs||''))+'&ctz='+TZ}
+function ics(a){const c=cli(a.clienteId),cl=s=>String(s||'').replace(/[\\,;]/g,' ').replace(/\n/g,'\\n');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//agenda//PT','BEGIN:VEVENT','UID:'+a.id+'@agenda','DTSTAMP:'+utc(today(),'12:00'),'DTSTART:'+utc(a.data,a.hora),'DTEND:'+utc(a.data,a.hora,+a.duracao||30),'SUMMARY:'+cl(a.titulo+(c?' – '+c.nome:'')),'DESCRIPTION:'+cl((c&&c.whatsapp?'WhatsApp '+c.whatsapp+'\n':'')+(a.obs||'')),'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY','DESCRIPTION:Lembrete','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+async function baixar(name,text,type){if(!downloads){toast('Download indisponível nesta tela.');return}try{await downloads.save({filename:name,data:new Blob([text],{type})})}catch(e){toast('O download não foi concluído.')}}
+let CLY=[];
+async function calendly(){const box=$('#cly');if(!box||!mcp)return;box.innerHTML='<p class="empty">Buscando…</p>';
+ try{const u=await mcp.callTool('Calendly','users-get_current_user',{});const uri=u.payload?.resource?.uri;
+  const r=await mcp.callTool('Calendly','meetings-list_events',{user:uri,status:'active',min_start_time:new Date().toISOString(),sort:'start_time:asc',count:10});const ev=r.payload?.collection||[];CLY=[];
+  for(const e of ev){let inv=null;try{const i=await mcp.callTool('Calendly','meetings-list_event_invitees',{uri:e.uri,count:1});inv=i.payload?.collection?.[0]}catch(_){}const d=new Date(e.start_time);CLY.push({nome:inv?.name||'Convidado',email:inv?.email||'',fone:inv?.text_reminder_number||'',titulo:e.name||'Agendamento online',data:ymd(d),hora:new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)})}
+  const el=$('#cly');if(!el)return;el.innerHTML=CLY.length?CLY.map((x,i)=>{const dup=S.agenda.some(a=>a.data===x.data&&a.hora===x.hora&&live(a));return `<div class="row"><div class="when">${esc(fdate(x.data).slice(0,5))}<br>${esc(x.hora)}</div><div class="main"><div class="t">${esc(x.nome)}</div><div class="s">${esc(x.titulo)}${x.email?' · '+esc(x.email):''}</div></div>${dup?'<span class="pill ok">Já na agenda</span>':`<button class="btn sm" data-a="clyImp" data-i="${i}">Pôr na agenda</button>`}</div>`}).join(''):'<p class="empty">Nenhum agendamento futuro no Calendly.</p>'}
+ catch(err){const el=$('#cly');if(el)el.innerHTML='<p class="empty">'+esc({needs_reauth:'Reconecte o Calendly nos conectores do Claude.',server_not_connected:'Conecte o Calendly nos conectores do Claude para usar esta parte.',approval_required:'Permita o acesso ao Calendly e toque em Buscar de novo.'}[err&&err.code]||'Não foi possível ler o Calendly agora.')+'</p>'}}
+async function clyImp(i){const x=CLY[i];if(!x)return;let c=S.clientes.find(k=>x.email&&k.email&&k.email.toLowerCase()===x.email.toLowerCase());let cid=c?.id;
+ if(!c)cid=await save('clientes',null,{nome:x.nome,email:x.email,whatsapp:x.fone,etapa:ETAPAS[0],criadoEm:new Date().toISOString()});if(!cid)return;
+ if(await save('agenda',null,{clienteId:cid,titulo:x.titulo,tipo:tipos()[0]||'Atendimento',data:x.data,hora:x.hora,duracao:+cfg().duracao||30,status:'agendado',obs:'Marcado pelo Calendly',criadoEm:new Date().toISOString()}))toast('Posto na agenda.')}
+
+/* ---------- logo ---------- */
+function readLogo(file){if(!file)return;if(file.size>8e6){toast('Imagem muito grande. Use uma de até 8 MB.');return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const h=Math.min(120,im.height),w=Math.round(im.width*h/im.height);const cv=document.createElement('canvas');cv.width=Math.min(w,480);cv.height=Math.round(cv.width*im.height/im.width);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);pendingLogo=cv.toDataURL('image/png');preview();toast('Logo carregada. Toque em Salvar ajustes.')};im.onerror=()=>toast('Não consegui ler essa imagem.');im.src=fr.result};fr.readAsDataURL(file)}
+
+/* ---------- eventos ---------- */
+function go(v){S.view=v;try{location.hash=v}catch(_){}render();scrollTo(0,0)}
+document.addEventListener('click',async e=>{const n=e.target.closest('#nav [data-v],[data-v2]');if(n){go(n.dataset.v||n.dataset.v2);return}
+ const w=e.target.closest('[data-wa]');if(w){S.waSent.add(w.dataset.wa);setTimeout(render,400);return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;if(EXT[a]){EXT[a](b,id);return}const find=col=>S[col].find(x=>x.id===id);
+ switch(a){
+ case 'fechar':dlg.close();break;
+ case 'dia':S.sel=b.dataset.d;if(S.sel.slice(0,7)!==S.mes)S.mes=S.sel.slice(0,7);render();if(innerWidth<900)$('#day')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});break;
+ case 'mes':{const[y,m]=S.mes.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+(+b.dataset.n),1));S.mes=d.toISOString().slice(0,7);render();break}
+ case 'hojeCal':S.mes=today().slice(0,7);S.sel=today();render();break;
+ case 'novoAg':if(b.dataset.d)S.sel=b.dataset.d;agForm({data:b.dataset.d||S.sel});break;
+ case 'slot':S.sel=b.dataset.d;agForm({data:b.dataset.d,hora:b.dataset.h});break;
+ case 'editAg':agForm(find('agenda'));break;
+ case 'agDe':agForm({clienteId:id,data:S.sel<today()?today():S.sel});break;
+ case 'saveAg':{let cid=val('fCli');if(cid==='__novo'){if(!val('fNNome')){toast('Informe o nome do cliente novo.');return}cid=await save('clientes',null,{nome:val('fNNome'),whatsapp:val('fNWa'),etapa:ETAPAS[0],criadoEm:new Date().toISOString()});if(!cid)return}
+  if(!val('fData')||!val('fHora')){toast('Informe data e hora.');return}const o=id?find('agenda'):{};const d={clienteId:cid,titulo:val('fTit')||'Compromisso',tipo:val('fTipo'),data:val('fData'),hora:val('fHora'),duracao:parseInt(val('fDur'))||30,status:val('fSt'),obs:val('fObs'),criadoEm:o?.criadoEm||new Date().toISOString()};
+  if(await save('agenda',id||null,d)){S.sel=d.data;S.mes=d.data.slice(0,7);dlg.close();toast('Compromisso salvo.')}break}
+ case 'ics':{const x=find('agenda');baixar('compromisso-'+x.data+'.ics',ics(x),'text/calendar');break}
+ case 'novoCli':cliForm();break;case 'abrirCli':cliForm(find('clientes'));break;
+ case 'lgSet':{const o=Object.assign({},find('clientes'));delete o.id;const now=new Date().toISOString();o.lgpdStatus=b.dataset.s;o.lgpdData=now;if(b.dataset.s==='aceito')o.lgpdAceite=now;if(await save('clientes',id,o)){toast({aceito:'Aceite da LGPD registrado.',recusado:'Registrado: não aceitou.',revogado:'Registrado: cancelou o aceite.'}[b.dataset.s]);cliForm(Object.assign({id},o))}break}
+ case 'saveCli':{if(!val('fNome')){toast('Informe o nome.');return}const o=id?find('clientes'):{};const d=Object.assign({},o||{},{nome:val('fNome'),whatsapp:val('fWa'),empresa:val('fEmp'),email:val('fEm'),etapa:val('fEt'),retorno:val('fRt'),obs:val('fObs'),documento:val('fDoc'),endereco:val('fEnd'),extras:readExtras(),criadoEm:o?.criadoEm||new Date().toISOString()});delete d.id;if(await save('clientes',id||null,d)){dlg.close();toast('Cliente salvo.')}break}
+ case 'rtFeito':{const o=Object.assign({},find('clientes'));delete o.id;o.retorno='';if(await save('clientes',id,o))toast('Retorno concluído.');break}
+ case 'et':S.et=b.dataset.e;render();break;
+ case 'del':{const col=b.dataset.col;afterClose=()=>askDel(col,id);dlg.close();break}
+ case 'delOk':try{await db.doc(b.dataset.col+'/'+id).delete();dlg.close();toast('Excluído.')}catch(_){toast('Não foi possível excluir.')}break;
+ case 'rmLogo':pendingLogo='';preview();toast('Logo removida. Toque em Salvar ajustes.');break;
+ case 'saveCfg':{if(!val('cNome')){toast('Informe o nome do negócio.');return}const dias=[...document.querySelectorAll('#cDias input:checked')].map(i=>+i.value);if(toMin(val('cFim'))<=toMin(val('cIni'))){toast('O horário de fechar precisa ser depois do de abrir.');return}
+  const lk=val('cLink');if(lk&&!/^https:\/\//.test(lk)){toast('O link de agendamento precisa começar com https://');return}
+  const d=Object.assign({},cfg(),{nome:val('cNome'),cor:val('cCor'),destaque:val('cDest'),whatsapp:val('cWa'),linkAgenda:lk,dias,inicio:val('cIni'),fim:val('cFim'),duracao:Math.max(5,parseInt(val('cDur'))||30),tipos:val('cTipos')||DEF.tipos,assinatura:$('#cAss').value.trim(),instagram:val('cIg'),facebook:val('cFb'),linkLgpd:val('cLgpd')},readCfgExtra());
+  if(pendingLogo!==null)d.logo=pendingLogo;if(await save('config','geral',d)){pendingLogo=null;toast('Ajustes salvos.')}break}
+ case 'backup':{try{await navigator.clipboard.writeText(JSON.stringify({config:S.config,clientes:S.clientes,agenda:S.agenda,orcamentos:S.orcamentos,contratos:S.contratos,financeiro:S.financeiro},null,1));toast('Cópia copiada. Cole num e-mail ou documento para guardar.')}catch(_){toast('Não foi possível copiar nesta tela.')}break}
+ case 'csv':{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Nome','WhatsApp','Empresa','E-mail','Etapa','Retorno','Anotações']].concat(S.clientes.map(c=>[c.nome,c.whatsapp,c.empresa,c.email,c.etapa,fdate(c.retorno),c.obs]));baixar('clientes.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');break}
+ case 'calendly':calendly();break;
+ case 'useTpl':{const t=b.dataset.k?cfg()[b.dataset.k]:(getMx()[+b.dataset.x]||{}).texto||'';S.waTxt=t;S.waGo=false;render();break}
+ case 'waAll':S.clientes.filter(k=>digits(k.whatsapp).length>=10&&(!S.waEt||k.etapa===S.waEt)).forEach(k=>S.waSel.add(k.id));render();break;
+ case 'waNone':S.waSel.clear();S.waGo=false;render();break;
+ case 'waPrep':if(!S.waTxt.trim()){toast('Escreva a mensagem primeiro.');return}if(!S.waSel.size){toast('Marque pelo menos um cliente.');return}S.waGo=true;S.waSent.clear();render();if(innerWidth<900)document.querySelectorAll('.box')[1]?.scrollIntoView({block:'start'});break;
+ case 'waReset':S.waGo=false;S.waSent.clear();render();break;
+ case 'addMx':S.mx=readMx();S.mx.push({nome:'',texto:''});render();break;
+ case 'rmMx':S.mx=readMx();S.mx.splice(+b.dataset.i,1);render();break;
+ case 'saveMsgs':{const d=Object.assign({},cfg());document.querySelectorAll('[data-m]').forEach(t=>d[t.dataset.m]=t.value);d.modelos=readMx().filter(x=>x.texto.trim()).map((x,i)=>({nome:x.nome||'Modelo '+(i+1),texto:x.texto}));if(await save('config','geral',d)){S.mx=null;toast('Modelos salvos.')}break}
+ case 'pf':S.pf=b.dataset.f;render();break;
+ case 'novoPost':postForm({data:b.dataset.d&&b.dataset.d>=today()?b.dataset.d:today()});break;
+ case 'editPost':postForm(find('posts'));break;
+ case 'savePost':{const o=id?find('posts'):{};const img=pendingImg!==null?pendingImg:(o?.imagem||'');const leg=$('#pLeg').value.trim();if(!leg&&!img){toast('Coloque uma imagem ou uma legenda.');return}if(!val('pData')){toast('Escolha o dia.');return}
+  const d={rede:val('pRede'),status:val('pSt'),data:val('pData'),hora:val('pHora'),legenda:leg,assinar:$('#pAss').checked,imagem:img,criadoEm:o?.criadoEm||new Date().toISOString()};if(await save('posts',id||null,d)){pendingImg=null;dlg.close();toast('Post salvo.')}break}
+ case 'copyPost':{const p=find('posts');try{await navigator.clipboard.writeText(finalTxt(p));toast('Legenda copiada.')}catch(_){toast('Não foi possível copiar nesta tela.')}break}
+ case 'dlImg':{const p=find('posts');try{await downloads.save({filename:'post-'+p.data+(p.imagem.startsWith('data:image/png')?'.png':'.jpg'),data:dataBlob(p.imagem)})}catch(_){toast('O download não foi concluído.')}break}
+ case 'pubPost':{const o=Object.assign({},find('posts'));delete o.id;o.status='Publicado';o.publicadoEm=new Date().toISOString();if(await save('posts',id,o)){dlg.close();toast('Marcado como publicado.')}break}
+ case 'clyImp':clyImp(+b.dataset.i);break;
+ }});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='busca'){S.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#busca');i.focus();i.setSelectionRange(p,p)}if(['cNome','cCor','cDest'].includes(id))preview();if(id==='waTxt'){S.waTxt=e.target.value;if(S.waGo){S.waGo=false;S.waSent.clear()}}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='cLogo')readLogo(e.target.files[0]);
+ if(id==='pImg')readImg(e.target.files[0],1080,'image/jpeg',u=>{pendingImg=u;$('#pPrev').innerHTML=`<img class="pimg" alt="Imagem do post" src="${u}">`});
+ if(id==='waEt'){S.waEt=e.target.value;render()}
+ if(e.target.closest('#waList')){e.target.checked?S.waSel.add(e.target.value):S.waSel.delete(e.target.value);S.waGo=false;const bt=document.querySelector('[data-a="waPrep"]');if(bt)bt.textContent='Preparar envio ('+S.waSel.size+')'}});
+
+/* ---------- vendas: orçamentos e contratos ---------- */
+const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=s=>{if(typeof s==='number')return s;s=String(s??'').trim().replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Math.round((parseFloat(s)||0)*100)/100};
+const nfmt=v=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const addMonths=(s,n)=>{const[y,m,d]=s.split('-').map(Number);const last=new Date(Date.UTC(y,m+n,0)).getUTCDate();return new Date(Date.UTC(y,m-1+n,Math.min(d,last))).toISOString().slice(0,10)};
+const listCfg=k=>String(cfg()[k]||'').split(/[,\n]/).map(s=>s.trim()).filter(Boolean);
+const servicos=()=>String(cfg().servicos||'').split('\n').map(l=>{const[n,v]=l.split('|');return{nome:(n||'').trim(),valor:num(v)}}).filter(s=>s.nome);
+const orcTotal=o=>Math.max(0,(o.itens||[]).reduce((s,i)=>s+num(i.qtd)*num(i.valor),0)-num(o.desconto));
+const nextNum=col=>S[col].reduce((m,x)=>Math.max(m,+x.numero||0),0)+1;
+const ORC_ST=['Rascunho','Enviado','Aprovado','Recusado'];
+const FORMAS=['Pix','Cartão de crédito','Cartão de débito','Boleto','Dinheiro','Transferência'];
+const AVISO='Assinatura feita na tela, com nome, CPF, data, hora e código do texto registrados. Ela vale como prova de concordância, mas a força jurídica depende do caso. Para contratos de valor alto, use uma plataforma de assinatura (Clicksign, ZapSign, D4Sign) ou certificado digital ICP-Brasil.';
+const stOrc=s=>`<span class="pill ${{Aprovado:'ok',Enviado:'w',Recusado:'bad'}[s]||''}">${esc(s||ORC_ST[0])}</span>`;
+const stCt=s=>`<span class="pill ${{Assinado:'ok','Aguardando assinatura':'w',Cancelado:'bad'}[s]||''}">${esc(s)}</span>`;
+const termo=()=>cfg().termo||'Cliente';
+const sumV=l=>l.reduce((s,x)=>s+(+x.valor||0),0);
+const cpfMask=s=>{const d=digits(s).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')};
+function cpfOk(c){c=digits(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let s=0;for(let i=0;i<t;i++)s+=c[i]*(t+1-i);if(((s*10)%11)%10!=c[t])return false}return true}
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16).toUpperCase()}catch(e){return 'indisponível'}}
+function parcelas(total,n,first){n=Math.max(1,Math.min(48,parseInt(n)||1));const c=Math.round(total*100),base=Math.floor(c/n),r=c-base*n;return Array.from({length:n},(_,i)=>({n:i+1,valor:(base+(i===0?r:0))/100,venc:addMonths(first||today(),i)}))}
+const itensTxt=o=>(o.itens||[]).map(i=>`• ${i.desc}: ${String(num(i.qtd)).replace('.',',')} x ${brl(i.valor)} = ${brl(num(i.qtd)*num(i.valor))}`).join('\n')+(num(o.desconto)?`\n• Desconto: -${brl(o.desconto)}`:'');
+const payTxt=o=>{const n=Math.max(1,parseInt(o.parcelas)||1),t=orcTotal(o);const ps=parcelas(t,n,o.venc1);return (o.forma||'a combinar')+(n>1?(ps[0].valor===ps[n-1].valor?`, em ${n}x de ${brl(ps[0].valor)}`:`, em ${n}x (a 1ª de ${brl(ps[0].valor)} e as demais de ${brl(ps[n-1].valor)})`):'')};
+const orcVars=o=>({numero:o.numero,itens:itensTxt(o),total:brl(orcTotal(o)),pagamento:payTxt(o),validade:fdate(o.validade)});
+const docTxt=d=>d?(digits(d).length>11?'CNPJ ':'CPF ')+d:'documento não informado';
+function ctTexto(o,numero){const c=cfg(),k=cli(o.clienteId)||{},ps=parcelas(orcTotal(o),o.parcelas,o.venc1);
+ return fill(c.contratoModelo||CT_PADRAO,{numero,orcamento:o.numero,contratada:c.razao||c.nome||'CONTRATADA',doc_contratada:docTxt(c.docEmp),endereco_contratada:c.endEmp||c.cidade||'endereço não informado',responsavel:c.resp||'',contratante:k.nome||'CONTRATANTE',doc_contratante:docTxt(k.documento),endereco_contratante:k.endereco||'endereço não informado',itens:itensTxt(o),total:brl(orcTotal(o)),pagamento:payTxt(o),
+  parcelas:ps.length>1?ps.map(p=>`Parcela ${p.n}/${ps.length}: ${brl(p.valor)}, vencimento em ${fdate(p.venc)}.`).join('\n'):`Pagamento único de ${brl(ps[0].valor)}, vencimento em ${fdate(ps[0].venc)}.`,prazo:o.prazo||'Conforme combinado no orçamento.',obs:o.obs?'OBSERVAÇÕES: '+o.obs:'',cidade:c.cidade||'Curitiba/PR',data:new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:TZ}),termo:termo()}).replace(/\n{3,}/g,'\n\n')}
+
+function orcRow(o){const c=cli(o.clienteId),open=!o.status||o.status==='Rascunho'||o.status==='Enviado';return `<div class="row"><div class="when">nº ${esc(o.numero)}</div><div class="main"><div class="t">Orçamento · ${esc(c?.nome||'sem '+termo().toLowerCase())}</div><div class="s">${esc(fdate(o.data))} · ${esc(brl(orcTotal(o)))} ${stOrc(o.status)}${open&&o.validade&&o.validade<today()?' <span class="pill bad">Validade vencida</span>':''}</div></div><button class="btn sm" data-a="abrirOrc" data-id="${esc(o.id)}">Abrir</button></div>`}
+function ctRow(k){const c=cli(k.clienteId);return `<div class="row"><div class="when">nº ${esc(k.numero)}</div><div class="main"><div class="t">Contrato · ${esc(c?.nome||'sem '+termo().toLowerCase())}</div><div class="s">${esc(brl(k.valor))} ${stCt(k.status)}${k.assinadoEm?' · assinado em '+esc(new Date(k.assinadoEm).toLocaleDateString('pt-BR',{timeZone:TZ})):''}</div></div><div class="acts">${k.status==='Aguardando assinatura'?`<button class="btn sm go" data-a="assinar" data-id="${esc(k.id)}">Assinar</button>`:''}<button class="btn sm" data-a="abrirCt" data-id="${esc(k.id)}">Abrir</button></div></div>`}
+V.vendas=()=>{const m=today().slice(0,7),tab=S.vt||'orc';
+ const ab=S.orcamentos.filter(o=>!o.status||o.status==='Rascunho'||o.status==='Enviado'),ag=S.contratos.filter(k=>k.status==='Aguardando assinatura'),asM=S.contratos.filter(k=>k.status==='Assinado'&&(k.assinadoEm||'').slice(0,7)===m);
+ const ap=S.orcamentos.filter(o=>o.status==='Aprovado').length,rc=S.orcamentos.filter(o=>o.status==='Recusado').length;
+ const ol=S.orcamentos.slice().sort((a,b)=>(+b.numero||0)-(+a.numero||0)),cl=S.contratos.slice().sort((a,b)=>(+b.numero||0)-(+a.numero||0));
+ return `<div class="toolbar"><button class="btn go" data-a="novoOrc">+ Novo orçamento</button><div class="chips"><button class="${tab==='orc'?'on':''}" data-a="vt" data-t="orc">Orçamentos (${S.orcamentos.length})</button><button class="${tab==='ct'?'on':''}" data-a="vt" data-t="ct">Contratos (${S.contratos.length})</button></div></div>
+ <div class="kpis"><div class="kpi"><b>${ab.length}</b><span>orçamentos em aberto · ${esc(brl(ab.reduce((s,o)=>s+orcTotal(o),0)))}</span></div><div class="kpi ${ag.length?'alert':''}"><b>${ag.length}</b><span>contratos para assinar</span></div><div class="kpi"><b class="m">${esc(brl(sumV(asM)))}</b><span>fechado este mês (${asM.length} ${asM.length===1?'contrato':'contratos'})</span></div><div class="kpi"><b>${ap+rc?Math.round(ap/(ap+rc)*100)+'%':'–'}</b><span>orçamentos aprovados (dos respondidos)</span></div></div>
+ <section class="box">${tab==='orc'?(ol.length?ol.map(orcRow).join(''):'<p class="empty">Nenhum orçamento ainda. Toque em "+ Novo orçamento": os dados vão direto para o contrato.</p>'):(cl.length?cl.map(ctRow).join(''):'<p class="empty">Nenhum contrato ainda. Abra um orçamento e toque em "Gerar contrato".</p>')}</section>
+ <p class="note" style="margin-top:14px">Caminho: orçamento → contrato gerado com os mesmos dados → assinatura na tela → contrato guardado na ficha → parcelas no Financeiro.</p>`};
+function itRow(i){return `<div class="it"><label>Serviço ou produto<input data-f="desc" list="svList" value="${esc(i.desc)}" autocomplete="off"></label><label>Qtd.<input data-f="qtd" inputmode="decimal" value="${esc(String(i.qtd??1).replace('.',','))}"></label><label>Valor unit. (R$)<input data-f="valor" inputmode="decimal" value="${i.valor!==''&&i.valor!=null?esc(nfmt(num(i.valor))):''}"></label><button class="btn sm danger" data-a="rmIt" aria-label="Tirar item">Tirar</button></div>`}
+const ctById=id=>S.contratos.find(x=>x.id===id);
+function orcForm(o){o=o||{};const sv=servicos(),its=o.itens&&o.itens.length?o.itens:[{desc:'',qtd:1,valor:''}],ct=o.contratoId&&ctById(o.contratoId),podeGerar=!ct||ct.status==='Cancelado';
+ openD(o.id?'Orçamento nº '+o.numero:'Novo orçamento',`<div class="form"><label class="full">${esc(termo())}<select id="fCli">${cliOpts(o.clienteId)}</select></label><div class="full form" id="novoCliBox" hidden><label>Nome<input id="fNNome"></label><label>WhatsApp<input id="fNWa" inputmode="tel" placeholder="(41) 99999-9999"></label></div>
+ <label>Data<input id="oData" type="date" value="${esc(o.data||today())}"></label><label>Válido até<input id="oVal" type="date" value="${esc(o.validade||addDays(today(),15))}"></label></div>
+ <h3 style="margin:16px 0 8px;font-size:16px">Itens</h3><datalist id="svList">${sv.map(s=>`<option value="${esc(s.nome)}">`).join('')}</datalist><div class="itens" id="itBox">${its.map(itRow).join('')}</div><button class="btn sm" data-a="addIt">+ Item</button>${sv.length?'':'<p class="note">Cadastre seus serviços e produtos com preço em Ajustes para escolher da lista.</p>'}
+ <div class="form" style="margin-top:14px"><label>Desconto (R$)<input id="oDesc" inputmode="decimal" value="${num(o.desconto)?esc(nfmt(o.desconto)):''}"></label><label>Forma de pagamento<select id="oForma">${opts(FORMAS,o.forma||FORMAS[0])}</select></label><label>Parcelas<input id="oParc" inputmode="numeric" value="${esc(o.parcelas||1)}"></label><label>1º vencimento<input id="oVenc" type="date" value="${esc(o.venc1||today())}"></label><label class="full">Prazo ou vigência<input id="oPrazo" value="${esc(o.prazo)}" placeholder="Ex.: 6 meses a partir da assinatura, ou entrega no dia 20/12"></label><label class="full">Observações (vão para o contrato)<textarea id="oObs">${esc(o.obs)}</textarea></label><label>Situação<select id="oSt">${opts(ORC_ST,o.status||ORC_ST[0])}</select></label></div>
+ <p style="margin:14px 0 0">Total: <span class="total" id="oTot"></span> <span class="note" id="oParcTxt"></span></p>
+ ${o.id?`<div class="acts" style="margin-top:12px">${ct?`<button class="btn sm" data-a="abrirCt" data-id="${esc(ct.id)}">Ver contrato nº ${esc(ct.numero)}</button>`:''}${waBtn(cli(o.clienteId),'msgOrcamento',orcVars(o),'Enviar no WhatsApp')}<button class="btn sm" data-a="copyOrc" data-id="${esc(o.id)}">Copiar orçamento</button></div>`:''}`,
+ `${o.id?`<button class="btn danger" data-a="del" data-col="orcamentos" data-id="${esc(o.id)}">Excluir</button>`:''}<button class="btn" data-a="saveOrc" data-id="${esc(o.id||'')}">Salvar</button>${podeGerar?`<button class="btn go" data-a="gerarCt" data-id="${esc(o.id||'')}">Salvar e gerar contrato</button>`:''}`);
+ $('#fCli').onchange=()=>{$('#novoCliBox').hidden=val('fCli')!=='__novo'};orcCalc()}
+function orcRead(){return{data:val('oData'),validade:val('oVal'),itens:[...document.querySelectorAll('#itBox .it')].map(r=>{const g=f=>r.querySelector(`[data-f="${f}"]`).value.trim();return{desc:g('desc'),qtd:num(g('qtd'))||1,valor:num(g('valor'))}}).filter(i=>i.desc),desconto:num(val('oDesc')),forma:val('oForma'),parcelas:Math.max(1,Math.min(48,parseInt(val('oParc'))||1)),venc1:val('oVenc')||today(),prazo:val('oPrazo'),obs:val('oObs'),status:val('oSt')}}
+function orcCalc(){const e=$('#oTot');if(!e)return;const o=orcRead(),t=orcTotal(o);e.textContent=brl(t);$('#oParcTxt').textContent=o.parcelas>1?'em '+o.parcelas+'x de '+brl(parcelas(t,o.parcelas,o.venc1)[o.parcelas-1].valor):''}
+async function setEtapa(cid,et,antes){const k=cli(cid);if(!k||!antes.includes(k.etapa||ETAPAS[0]))return;const o=Object.assign({},k,{etapa:et});delete o.id;await save('clientes',cid,o)}
+async function saveOrc(id){let cid=val('fCli');if(cid==='__novo'){if(!val('fNNome')){toast('Informe o nome.');return null}cid=await save('clientes',null,{nome:val('fNNome'),whatsapp:val('fNWa'),etapa:ETAPAS[0],criadoEm:new Date().toISOString()});if(!cid)return null;$('#fCli').insertAdjacentHTML('beforeend',`<option value="${esc(cid)}">${esc(val('fNNome'))}</option>`);$('#fCli').value=cid;$('#novoCliBox').hidden=true}
+ if(!cid){toast('Escolha para quem é o orçamento.');return null}const d=orcRead();if(!d.itens.length){toast('Coloque pelo menos um item.');return null}if(!orcTotal(d)){toast('O orçamento está com valor zero. Confira os valores.');return null}
+ const o=id?S.orcamentos.find(x=>x.id===id):null;const doc=Object.assign({},o||{},d,{clienteId:cid,numero:o?.numero||nextNum('orcamentos'),criadoEm:o?.criadoEm||new Date().toISOString()});delete doc.id;
+ const nid=await save('orcamentos',id||null,doc);if(!nid)return null;if(doc.status==='Enviado'||doc.status==='Aprovado')await setEtapa(cid,'Proposta enviada',['Novo contato','Em conversa']);return Object.assign({id:nid},doc)}
+async function gerarCt(id){const o=await saveOrc(id);if(!o)return;const ex=o.contratoId&&ctById(o.contratoId);if(ex&&ex.status!=='Cancelado'){ctView(ex);return}
+ const numero=nextNum('contratos'),valor=orcTotal(o),ct={numero,titulo:'Contrato nº '+numero,orcamentoId:o.id,clienteId:o.clienteId,texto:ctTexto(o,numero),valor,forma:o.forma,parcelas:parcelas(valor,o.parcelas,o.venc1),status:'Aguardando assinatura',criadoEm:new Date().toISOString()};
+ const cid=await save('contratos',null,ct);if(!cid)return;const od=Object.assign({},o,{status:'Aprovado',contratoId:cid});delete od.id;await save('orcamentos',o.id,od);
+ toast('Contrato gerado com os dados do orçamento.');ctView(Object.assign({id:cid},ct))}
+function sigBlock(k){const s=k.assinatura||{},png=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s.png||'')?s.png:'';return `<div class="sigbox">${png?`<img alt="Assinatura de ${esc(s.nome)}" src="${png}">`:''}<div class="s"><b>${esc(s.nome)}</b> · CPF ${esc(cpfMask(s.cpf))}<br>Assinado na tela em ${esc(new Date(s.data).toLocaleString('pt-BR',{timeZone:TZ}))}<br>Aceite LGPD: sim · Concordou com as cláusulas: sim<br>Código de conferência do texto: <b>${esc(s.codigo)}</b></div></div>`}
+function ctView(k){const c=cli(k.clienteId),ok=k.status==='Assinado',canc=k.status==='Cancelado';
+ openD(k.titulo||'Contrato',`<p style="margin:0 0 10px">${stCt(k.status)} <span class="note">${esc(c?.nome||'')} · ${esc(brl(k.valor))}</span></p>
+ ${ok||canc?`<div class="doc">${esc(k.texto)}</div>${ok?sigBlock(k):''}`:`<p class="note" style="margin-top:0">Confira o texto. Dá para ajustar antes da assinatura; depois de assinado, ele fica travado.</p><textarea id="ctTxt" aria-label="Texto do contrato" style="min-height:320px;font-size:15px">${esc(k.texto)}</textarea>`}
+ <h3 style="margin:16px 0 4px;font-size:16px">Pagamento</h3>${(k.parcelas||[]).map(p=>`<div class="row"><div class="main">Parcela ${esc(p.n)}/${esc(k.parcelas.length)} · vence ${esc(fdate(p.venc))}</div><span class="money">${esc(brl(p.valor))}</span></div>`).join('')}${ok&&k.lancado?'<p class="note">As parcelas já estão no Financeiro, como entradas a receber.</p>':''}
+ <div class="acts" style="margin-top:12px">${ok?`${downloads?`<button class="btn sm" data-a="dlCt" data-id="${esc(k.id)}">Baixar contrato assinado</button>`:''}<button class="btn sm" data-a="copyCt" data-id="${esc(k.id)}">Copiar texto</button>${waBtn(c,'msgContrato',{numero:k.numero,data:new Date(k.assinadoEm).toLocaleDateString('pt-BR',{timeZone:TZ}),total:brl(k.valor),codigo:k.assinatura?.codigo||''},'Enviar confirmação')}${!k.lancado&&modOn('financeiro')?`<button class="btn sm go" data-a="lancCt" data-id="${esc(k.id)}">Lançar parcelas no Financeiro</button>`:''}`:''}${k.orcamentoId?`<button class="btn sm" data-a="abrirOrcId" data-id="${esc(k.orcamentoId)}">Ver orçamento</button>`:''}${c?`<button class="btn sm" data-a="abrirCli" data-id="${esc(c.id)}">Ficha do ${esc(termo().toLowerCase())}</button>`:''}</div>
+ ${ok?`<p class="note">${esc(AVISO)}</p>`:''}`,
+ ok?'':canc?`<button class="btn danger" data-a="del" data-col="contratos" data-id="${esc(k.id)}">Excluir</button>`:`<button class="btn danger" data-a="cancCt" data-id="${esc(k.id)}">Cancelar contrato</button><button class="btn" data-a="saveCtTxt" data-id="${esc(k.id)}">Salvar texto</button><button class="btn go" data-a="assinar" data-id="${esc(k.id)}">Assinar na tela</button>`)}
+let SIG=null,CUR=null;
+function sigForm(k){CUR=k;const c=cli(k.clienteId),dc=c&&digits(c.documento).length===11?c.documento:'';
+ openD('Assinatura do contrato nº '+k.numero,`<p class="note" style="margin-top:0">Entregue o aparelho para ${esc(c?.nome||'o contratante')} ler e assinar.</p><div class="doc" style="max-height:38vh;overflow:auto">${esc(k.texto)}</div>
+ <div class="form" style="margin-top:14px"><label>Nome completo de quem assina<input id="sNome" autocomplete="off" value="${esc(c?.nome||'')}"></label><label>CPF de quem assina<input id="sCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="${esc(cpfMask(dc))}"></label></div>
+ <p style="font-weight:600;margin:14px 0 6px">Assine com o dedo no quadro</p><div class="sigpad" id="sPad"><canvas id="sCv" aria-label="Quadro de assinatura"></canvas><div class="hint">Assine acima desta linha</div></div><div class="acts" style="margin-top:8px"><button class="btn sm" data-a="sigClear">Limpar assinatura</button></div>
+ <label class="check" style="margin-top:14px"><input type="checkbox" id="sLgpd"><span>Li e aceito o uso dos meus dados pessoais (nome, CPF e assinatura) para formalizar e cumprir este contrato, conforme a LGPD.</span></label>
+ <details><summary>Ler o que diz a LGPD</summary><p>A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) garante que seus dados sejam usados só para a finalidade informada. Aqui, nome, CPF e assinatura servem só para identificar quem assinou e cumprir o contrato. Quem cuida dos dados: ${esc(cfg().razao||cfg().nome||'a contratada')}. Você pode pedir acesso, correção ou exclusão quando quiser, menos o que a lei obriga a guardar. Os dados não são vendidos nem repassados.</p></details>
+ <label class="check"><input type="checkbox" id="sOk"><span>Li o contrato inteiro e concordo com todas as cláusulas.</span></label><p class="note w" id="sErr" role="alert"></p><p class="note">${esc(AVISO)}</p>`,
+ `<button class="btn" data-a="abrirCt" data-id="${esc(k.id)}">Voltar</button><button class="btn go" data-a="sigOk">Assinar contrato</button>`);sigSetup()}
+function sigSetup(){const cv=$('#sCv'),ctx=cv.getContext('2d'),st={strokes:[],cur:null};
+ const redraw=()=>{const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=2.6;ctx.strokeStyle='#0f172a';for(const s of st.strokes){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke()}};
+ const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);redraw()};
+ const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}st.cur=[pt(e)];st.strokes.push(st.cur);redraw()});
+ cv.addEventListener('pointermove',e=>{if(!st.cur)return;e.preventDefault();st.cur.push(pt(e));redraw()});
+ const end=()=>{st.cur=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ if(SIG&&SIG.ro)SIG.ro.disconnect();const ro=new ResizeObserver(size);ro.observe(cv);SIG={st,redraw,ro,cv}}
+function sigPng(){const r=SIG.cv.getBoundingClientRect(),W=600,k=W/(r.width||600),H=Math.round((r.height||200)*k);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';g.lineWidth=2.6*k;g.strokeStyle='#0f172a';
+ for(const s of SIG.st.strokes){g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0]*k,p[1]*k):g.moveTo(p[0]*k,p[1]*k));if(s.length===1)g.lineTo(s[0][0]*k+.1,s[0][1]*k);g.stroke()}return c.toDataURL('image/png')}
+async function sigOk(){const k=CUR;if(!k)return;const nome=val('sNome').replace(/\s+/g,' '),cpf=val('sCpf'),err=[];
+ if(nome.split(' ').length<2)err.push('Informe nome e sobrenome.');if(!cpfOk(cpf))err.push('CPF inválido, confira os números.');if(!SIG||!SIG.st.strokes.length)err.push('Falta a assinatura no quadro.');if(!$('#sLgpd').checked||!$('#sOk').checked)err.push('Marque o aceite da LGPD e a concordância com o contrato.');
+ if(err.length){$('#sErr').textContent=err.join(' ');$('#sErr').scrollIntoView({block:'center'});return}
+ const bt=document.querySelector('[data-a="sigOk"]');if(bt){bt.disabled=true;bt.textContent='Guardando…'}
+ const quando=new Date().toISOString();const d=Object.assign({},k,{status:'Assinado',assinadoEm:quando,assinatura:{nome,cpf:digits(cpf),png:sigPng(),data:quando,lgpd:true,concordo:true,codigo:await sha(k.texto),aparelho:navigator.userAgent.slice(0,160)}});delete d.id;
+ if(!await save('contratos',k.id,d)){if(bt){bt.disabled=false;bt.textContent='Assinar contrato'}return}
+ await setEtapa(k.clienteId,'Cliente',['Novo contato','Em conversa','Proposta enviada','Inativo']);
+ const full=Object.assign({id:k.id},d);if(modOn('financeiro'))await lancar(full);CUR=null;toast('Contrato assinado e guardado na ficha.');ctView(full)}
+async function lancar(k){if(k.lancado)return;const ps=k.parcelas||[];for(const p of ps){if(!await save('financeiro',null,{tipo:'entrada',descricao:`Contrato nº ${k.numero} · parcela ${p.n}/${ps.length}`,categoria:'Contratos',valor:p.valor,venc:p.venc,pago:false,clienteId:k.clienteId||'',contratoId:k.id,forma:k.forma||'',criadoEm:new Date().toISOString()}))return}
+ k.lancado=true;const d=Object.assign({},k);delete d.id;await save('contratos',k.id,d)}
+function ctHtml(k){const c=cfg(),b=okHex(c.cor)?c.cor:DEF.cor;return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(k.titulo)}</title><style>body{font:16px/1.6 Arial,sans-serif;color:#0f172a;max-width:760px;margin:0 auto;padding:24px}header{background:${b};color:${inkOn(b)};padding:16px 20px;border-radius:10px;font-weight:700;font-size:20px}pre{white-space:pre-wrap;font:inherit}.sigbox{border-top:1px solid #cbd5e1;margin-top:24px;padding-top:16px}.sigbox img{max-width:320px;width:100%;display:block}.s{font-size:14px}small{color:#475569}</style></head><body><header>${esc(c.nome||c.razao||'Contrato')}</header><pre>${esc(k.texto)}</pre>${sigBlock(k)}<p><small>${esc(AVISO)}</small></p></body></html>`}
+function cliVendas(c){if(!modOn('vendas')&&!modOn('financeiro'))return '';const os=S.orcamentos.filter(o=>o.clienteId===c.id).sort((a,b)=>(+b.numero||0)-(+a.numero||0)),cs=S.contratos.filter(k=>k.clienteId===c.id).sort((a,b)=>(+b.numero||0)-(+a.numero||0)),fs=S.financeiro.filter(x=>x.clienteId===c.id&&x.tipo==='entrada');
+ return `${modOn('vendas')?`<h3 style="margin:18px 0 4px;font-size:16px;display:flex;align-items:center;gap:10px">Contratos e orçamentos<button class="btn sm go" data-a="orcDe" data-id="${esc(c.id)}">+ Orçamento</button></h3>${cs.map(ctRow).join('')}${os.map(orcRow).join('')}${!os.length&&!cs.length?'<p class="empty">Nenhum orçamento ainda.</p>':''}`:''}${modOn('financeiro')&&fs.length?`<h3 style="margin:18px 0 4px;font-size:16px">Financeiro</h3><p class="s" style="margin:0">Recebido: <b>${esc(brl(sumV(fs.filter(x=>x.pago))))}</b> · Em aberto: <b>${esc(brl(sumV(fs.filter(x=>!x.pago))))}</b>${fs.some(x=>!x.pago&&x.venc<today())?' <span class="pill bad">Tem parcela atrasada</span>':''}</p>`:''}`}
+const extrasList=()=>listCfg('camposExtras');
+function extrasHtml(c){const ex=c.extras||{},ks=extrasList();return `<label>CPF ou CNPJ<input id="fDoc" inputmode="numeric" value="${esc(c.documento)}"></label><label class="full">Endereço<input id="fEnd" value="${esc(c.endereco)}"></label>`+ks.concat(Object.keys(ex).filter(k=>!ks.includes(k)&&ex[k])).map(k=>`<label>${esc(k)}<input data-xf="${esc(k)}" value="${esc(ex[k])}"></label>`).join('')}
+function readExtras(){const o={};document.querySelectorAll('#dlgB [data-xf]').forEach(i=>{if(i.value.trim())o[i.dataset.xf]=i.value.trim()});return o}
+
+/* ---------- financeiro ---------- */
+function finRow(x){const late=!x.pago&&x.venc<today(),c=cli(x.clienteId),e=x.tipo==='entrada';return `<div class="row"><div class="when">${esc(fdate(x.venc).slice(0,5))}</div><div class="main"><div class="t">${esc(x.descricao||'Lançamento')}</div><div class="s">${esc(x.categoria||'')}${c?' · '+esc(c.nome):''} ${x.pago?`<span class="pill ok">${e?'Recebido':'Pago'}</span>`:late?'<span class="pill bad">Atrasado</span>':`<span class="pill w">${e?'A receber':'A pagar'}</span>`}</div></div><span class="money ${e?'pos':''}">${e?'+':'−'} ${esc(brl(x.valor))}</span><div class="acts">${x.pago?'':`<button class="btn sm go" data-a="finPago" data-id="${esc(x.id)}">${e?'Recebi':'Paguei'}</button>`}<button class="btn sm" data-a="abrirFin" data-id="${esc(x.id)}">Abrir</button></div></div>`}
+const mLab=(mm,o)=>new Date(mm+'-15T12:00:00Z').toLocaleDateString('pt-BR',Object.assign({timeZone:'UTC'},o||{month:'short'})).replace('.','');
+V.financeiro=()=>{const t=today(),m=S.fm||t.slice(0,7),f=S.ff||'todos',L=S.financeiro,inM=x=>(x.venc||'').slice(0,7)===m;
+ const E=L.filter(x=>x.tipo==='entrada'&&inM(x)),Sd=L.filter(x=>x.tipo==='saida'&&inM(x));const rec=sumV(E.filter(x=>x.pago)),pag=sumV(Sd.filter(x=>x.pago)),arec=sumV(E.filter(x=>!x.pago)),apag=sumV(Sd.filter(x=>!x.pago)),atr=L.filter(x=>!x.pago&&x.venc<t);
+ const months=[...Array(6)].map((_,i)=>addMonths(m+'-01',i-5).slice(0,7)),ser=months.map(mm=>({mm,e:sumV(L.filter(x=>x.tipo==='entrada'&&x.pago&&(x.venc||'').slice(0,7)===mm)),s:sumV(L.filter(x=>x.tipo==='saida'&&x.pago&&(x.venc||'').slice(0,7)===mm))})),mx=Math.max(1,...ser.map(x=>Math.max(x.e,x.s)));
+ const h=v=>v>0?Math.max(1.5,v/mx*100):0;const cats={};Sd.forEach(x=>{const k=x.categoria||'Outros';cats[k]=(cats[k]||0)+(+x.valor||0)});const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),cm=Math.max(1,...cl.map(x=>x[1]));
+ let l=L.filter(inM);if(f==='entrada'||f==='saida')l=l.filter(x=>x.tipo===f);if(f==='pend')l=L.filter(x=>!x.pago&&(inM(x)||x.venc<t));l.sort((a,b)=>(a.venc||'').localeCompare(b.venc||''));
+ const sal=rec-pag,prev=rec+arec-pag-apag;
+ return `<div class="calh"><h2>Financeiro · ${esc(mLab(m,{month:'long',year:'numeric'}))}</h2><button class="btn sm" data-a="fmes" data-n="-1" aria-label="Mês anterior">‹</button><button class="btn sm" data-a="fmHoje">Este mês</button><button class="btn sm" data-a="fmes" data-n="1" aria-label="Próximo mês">›</button></div>
+ <p class="sub">Saldo do mês: <b class="${sal<0?'neg':'pos'}">${esc(brl(sal))}</b> (recebido menos pago) · se tudo for pago até o fim do mês: <b class="${prev<0?'neg':''}">${esc(brl(prev))}</b></p>
+ <div class="kpis"><div class="kpi"><b class="m">${esc(brl(rec))}</b><span>recebido</span></div><div class="kpi"><b class="m">${esc(brl(pag))}</b><span>pago (custos e gastos)</span></div><div class="kpi"><b class="m">${esc(brl(arec))}</b><span>a receber no mês</span></div><div class="kpi"><b class="m">${esc(brl(apag))}</b><span>a pagar no mês</span></div><div class="kpi ${atr.length?'alert':''}"><b class="m">${atr.length}</b><span>em atraso (${esc(brl(sumV(atr)))})</span></div></div>
+ <div class="acts" style="margin-bottom:16px"><button class="btn go" data-a="novaEnt">+ Entrada</button><button class="btn" data-a="novaSai">+ Saída (custo ou gasto)</button>${downloads?'<button class="btn" data-a="finCsv">Baixar planilha</button>':''}</div>
+ <div class="grid2"><section class="box"><h2>Entradas e saídas pagas, 6 meses</h2><div class="legend" style="margin:0 0 10px"><span><i style="background:var(--inc)"></i>Entradas</span><span><i style="background:var(--exp)"></i>Saídas</span></div>
+ <div class="mchart" role="img" aria-label="Entradas e saídas pagas por mês">${ser.map(x=>`<div class="mcol${x.mm===m?' cur':''}" title="${esc(mLab(x.mm,{month:'long'}))}: entradas ${esc(brl(x.e))}, saídas ${esc(brl(x.s))}"><i class="in" style="height:${h(x.e)}%"></i><i class="out" style="height:${h(x.s)}%"></i></div>`).join('')}</div><div class="mlab">${months.map(mm=>`<span${mm===m?' class="cur"':''}>${esc(mLab(mm))}</span>`).join('')}</div>
+ <details><summary>Ver em tabela</summary><div class="scroll"><table class="tb"><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr>${ser.map(x=>`<tr><td>${esc(mLab(x.mm,{month:'short',year:'2-digit'}))}</td><td>${esc(brl(x.e))}</td><td>${esc(brl(x.s))}</td><td>${esc(brl(x.e-x.s))}</td></tr>`).join('')}</table></div></details></section>
+ <section class="box"><h2>Para onde foi o dinheiro no mês</h2>${cl.length?cl.map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="tr"><i style="width:${v/cm*100}%"></i></div><span class="money">${esc(brl(v))}</span></div>`).join(''):'<p class="empty">Nenhuma saída lançada neste mês. Lance aluguel, fornecedores, salários e outros gastos para ver aqui.</p>'}</section></div>
+ <section class="box" style="margin-top:18px"><h2>Lançamentos<span class="chips sp">${[['todos','Do mês'],['entrada','Entradas'],['saida','Saídas'],['pend','Pendentes e atrasados']].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="ff" data-f="${k}">${n}</button>`).join('')}</span></h2>${l.length?l.map(finRow).join(''):'<p class="empty">Nada lançado aqui. Use "+ Entrada" e "+ Saída". Contratos assinados entram sozinhos como entradas a receber.</p>'}</section>`};
+function finForm(x){x=x||{};const tp=x.tipo||'entrada',e=tp==='entrada';let cats=listCfg(e?'catEntrada':'catSaida');if(!cats.length)cats=['Outros'];if(x.categoria&&!cats.includes(x.categoria))cats=cats.concat(x.categoria);const k=x.contratoId&&ctById(x.contratoId);
+ openD(x.id?(e?'Entrada':'Saída'):(e?'Nova entrada':'Nova saída (custo ou gasto)'),`<div class="form"><label class="full">Descrição<input id="xDesc" value="${esc(x.descricao)}" placeholder="${e?'Ex.: Atendimento avulso':'Ex.: Aluguel da sala'}"></label><label>Valor (R$)<input id="xVal" inputmode="decimal" value="${x.valor!=null?esc(nfmt(x.valor)):''}"></label><label>Categoria<select id="xCat">${opts(cats,x.categoria||cats[0])}</select></label><label>Vencimento<input id="xVenc" type="date" value="${esc(x.venc||today())}"></label><label>Forma<select id="xForma">${opts(['',...FORMAS],x.forma||'')}</select></label>
+ <label class="full check"><input type="checkbox" id="xPago" ${x.pago?'checked':''}><span>${e?'Já recebi':'Já paguei'}</span></label><label class="full">${esc(termo())} (opcional)<select id="xCli">${cliOpts(x.clienteId).replace('<option value="__novo">+ Cadastrar cliente novo</option>','')}</select></label>${x.id?'':`<label>Repetir todo mês<select id="xRep"><option value="1">Não repetir</option>${[2,3,6,12].map(n=>`<option value="${n}">${n} meses</option>`).join('')}</select></label>`}<label class="full">Anotações<textarea id="xObs">${esc(x.obs)}</textarea></label></div>${k?`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="abrirCt" data-id="${esc(k.id)}">Ver contrato nº ${esc(k.numero)}</button></div>`:''}`,
+ `${x.id?`<button class="btn danger" data-a="del" data-col="financeiro" data-id="${esc(x.id)}">Excluir</button>`:''}<button class="btn go" data-a="saveFin" data-id="${esc(x.id||'')}" data-t="${tp}">Salvar</button>`)}
+async function saveFin(b,id){const v=num(val('xVal'));if(!val('xDesc')){toast('Escreva uma descrição.');return}if(!(v>0)){toast('Informe o valor.');return}if(!val('xVenc')){toast('Informe o vencimento.');return}
+ const o=id?S.financeiro.find(x=>x.id===id):null,pago=$('#xPago').checked;const d=Object.assign({},o||{},{tipo:b.dataset.t,descricao:val('xDesc'),valor:v,categoria:val('xCat'),venc:val('xVenc'),forma:val('xForma'),pago,pagoEm:pago?(o?.pagoEm||today()):'',clienteId:val('xCli'),obs:val('xObs'),criadoEm:o?.criadoEm||new Date().toISOString()});delete d.id;
+ const n=id?1:Math.max(1,parseInt(val('xRep'))||1);for(let i=0;i<n;i++){const di=n>1?Object.assign({},d,{venc:addMonths(d.venc,i),descricao:`${d.descricao} (${i+1}/${n})`,pago:i===0?pago:false,pagoEm:i===0?d.pagoEm:''}):d;if(!await save('financeiro',id||null,di))return}
+ S.fm=d.venc.slice(0,7);dlg.close();toast(n>1?n+' lançamentos salvos.':'Lançamento salvo.')}
+
+/* ---------- hoje, ajustes ---------- */
+function hojeKpis(){let h='';if(modOn('vendas')){const n=S.contratos.filter(k=>k.status==='Aguardando assinatura').length;h+=`<div class="kpi ${n?'alert':''}"><b>${n}</b><span>contratos para assinar</span></div>`}if(modOn('financeiro')){const l=S.financeiro.filter(x=>!x.pago&&x.tipo==='entrada'&&x.venc<=today());h+=`<div class="kpi ${l.length?'alert':''}"><b>${l.length}</b><span>recebimentos de hoje ou atrasados</span></div>`}return h}
+function hojeBoxes(){if(!modOn('financeiro'))return '';const lim=addDays(today(),7),l=S.financeiro.filter(x=>!x.pago&&x.venc<=lim).sort((a,b)=>(a.venc||'').localeCompare(b.venc||''));return `<section class="box"><h2>Contas até a próxima semana<button class="btn sm sp" data-v2="financeiro">Financeiro</button></h2>${l.length?l.slice(0,8).map(finRow).join('')+(l.length>8?`<p class="note">E mais ${l.length-8} no Financeiro.</p>`:''):'<p class="empty">Nada a pagar ou a receber nos próximos 7 dias.</p>'}</section>`}
+function ajExtra(){const c=cfg(),md=c.modulos||{};return `<section class="box"><h2>Tipo de negócio e módulos</h2><div class="form"><label class="full">Tipo de negócio<select id="cNicho">${Object.entries(NICHOS).map(([k,n])=>`<option value="${k}" ${c.nicho===k?'selected':''}>${esc(n.nome)}</option>`).join('')}</select></label><div class="full"><button class="btn sm" data-a="aplNicho">Usar sugestões deste tipo</button><p class="note">Preenche tipos de compromisso, campos da ficha, serviços e produtos e categorias de gastos com sugestões para o tipo escolhido. Confira e toque em Salvar ajustes.</p></div>
+ <label>Como chamar quem você atende<input id="cTermo" value="${esc(c.termo)}" placeholder="Cliente, Paciente, Aluno"></label><label class="full">Campos extras na ficha (separados por vírgula)<input id="cExtras" value="${esc(c.camposExtras)}" placeholder="Ex.: Data de nascimento, Convênio"></label>
+ <div class="full"><span class="note">Módulos ligados (desligar só esconde a aba; nada é apagado)</span><div class="days" id="cMods" style="margin-top:6px">${MODS.map(([k,n])=>`<label><input type="checkbox" value="${k}" ${md[k]!==false?'checked':''}>${esc(n)}</label>`).join('')}</div></div></div></section>
+ <section class="box"><h2>Dados para os contratos</h2><div class="form"><label class="full">Razão social ou nome completo<input id="cRazao" value="${esc(c.razao)}"></label><label>CPF ou CNPJ<input id="cDocE" inputmode="numeric" value="${esc(c.docEmp)}"></label><label>Responsável<input id="cResp" value="${esc(c.resp)}"></label><label class="full">Endereço<input id="cEndE" value="${esc(c.endEmp)}"></label><label>Cidade do foro<input id="cCid" value="${esc(c.cidade)}"></label></div></section>
+ <section class="box"><h2>Serviços e produtos</h2><label>Um por linha: nome | preço<textarea id="cServ" style="min-height:150px" placeholder="Avaliação | 250&#10;Pizza grande | 69,90">${esc(c.servicos)}</textarea></label><p class="note">Aparecem como sugestão ao montar um orçamento, já com o preço.</p></section>
+ <section class="box"><h2>Categorias do Financeiro</h2><div class="form"><label class="full">Entradas<input id="cCatE" value="${esc(c.catEntrada)}"></label><label class="full">Saídas (custos e gastos)<textarea id="cCatS">${esc(c.catSaida)}</textarea></label></div><p class="note">Separe por vírgula. "Contratos" recebe as parcelas dos contratos assinados.</p></section>
+ <section class="box" style="grid-column:1/-1"><h2>Modelo de contrato<button class="btn sm sp" data-a="ctPadrao">Voltar ao modelo padrão</button></h2><p class="note" style="margin-top:0">Os campos entre chaves são preenchidos com os dados do orçamento: {numero}, {orcamento}, {contratada}, {doc_contratada}, {endereco_contratada}, {responsavel}, {contratante}, {doc_contratante}, {endereco_contratante}, {itens}, {total}, {pagamento}, {parcelas}, {prazo}, {obs}, {cidade}, {data}.</p><textarea id="cCt" aria-label="Modelo de contrato" style="min-height:360px;font-size:15px">${esc(c.contratoModelo||CT_PADRAO)}</textarea><p class="note">Peça para um advogado revisar este modelo antes de usar com clientes de verdade.</p></section>`}
+function readCfgExtra(){if(!$('#cNicho'))return{};const ct=$('#cCt').value.trim(),mods={};MODS.forEach(([k])=>mods[k]=false);document.querySelectorAll('#cMods input:checked').forEach(i=>mods[i.value]=true);
+ return{nicho:val('cNicho'),termo:val('cTermo')||'Cliente',camposExtras:val('cExtras'),modulos:mods,razao:val('cRazao'),docEmp:val('cDocE'),resp:val('cResp'),endEmp:val('cEndE'),cidade:val('cCid')||'Curitiba/PR',servicos:$('#cServ').value.trim(),catEntrada:val('cCatE')||DEF.catEntrada,catSaida:$('#cCatS').value.trim()||DEF.catSaida,contratoModelo:ct===CT_PADRAO.trim()?'':ct}}
+async function copiar(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(_){toast('Não foi possível copiar nesta tela.')}}
+const EXT={
+ vt:b=>{S.vt=b.dataset.t;render()},
+ novoOrc:()=>orcForm(),orcDe:(b,id)=>orcForm({clienteId:id}),abrirOrc:(b,id)=>orcForm(S.orcamentos.find(x=>x.id===id)),
+ abrirOrcId:(b,id)=>{const o=S.orcamentos.find(x=>x.id===id);o?orcForm(o):toast('Orçamento não encontrado.')},
+ addIt:()=>{$('#itBox').insertAdjacentHTML('beforeend',itRow({desc:'',qtd:1,valor:''}));const l=document.querySelectorAll('#itBox [data-f="desc"]');l[l.length-1].focus()},
+ rmIt:b=>{const r=b.closest('.it');if(document.querySelectorAll('#itBox .it').length>1)r.remove();else r.querySelectorAll('input').forEach(i=>i.value=i.dataset.f==='qtd'?'1':'');orcCalc()},
+ saveOrc:async(b,id)=>{if(await saveOrc(id)){dlg.close();toast('Orçamento salvo.')}},
+ gerarCt:(b,id)=>gerarCt(id),
+ copyOrc:(b,id)=>{const o=S.orcamentos.find(x=>x.id===id),c=cli(o.clienteId)||{};copiar(fill(cfg().msgOrcamento,Object.assign(waVars(c),orcVars(o))),'Orçamento copiado.')},
+ abrirCt:(b,id)=>{const k=ctById(id);k?ctView(k):toast('Contrato não encontrado.')},
+ saveCtTxt:async(b,id)=>{const k=ctById(id),t=$('#ctTxt').value;if(!t.trim()){toast('O contrato está sem texto.');return}const d=Object.assign({},k,{texto:t});delete d.id;if(await save('contratos',id,d))toast('Texto do contrato salvo.')},
+ cancCt:(b,id)=>openD('Cancelar contrato?','<p>O contrato fica marcado como cancelado e não pode mais ser assinado. O orçamento continua guardado e pode gerar um contrato novo.</p>',`<button class="btn" data-a="abrirCt" data-id="${esc(id)}">Voltar</button><button class="btn danger" data-a="cancOk" data-id="${esc(id)}">Cancelar contrato</button>`),
+ cancOk:async(b,id)=>{const d=Object.assign({},ctById(id),{status:'Cancelado',canceladoEm:new Date().toISOString()});delete d.id;if(await save('contratos',id,d)){toast('Contrato cancelado.');ctView(Object.assign({id},d))}},
+ assinar:async(b,id)=>{let k=ctById(id);if(!k)return;const t=$('#ctTxt');if(t&&t.value.trim()&&t.value!==k.texto){const d=Object.assign({},k,{texto:t.value});delete d.id;if(!await save('contratos',id,d))return;k=Object.assign({id},d)}sigForm(k)},
+ sigClear:()=>{if(SIG){SIG.st.strokes=[];SIG.redraw()}},
+ sigOk:()=>sigOk(),
+ dlCt:(b,id)=>{const k=ctById(id);baixar('contrato-'+k.numero+'-'+(cli(k.clienteId)?.nome||'').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html',ctHtml(k),'text/html')},
+ copyCt:(b,id)=>{const k=ctById(id),s=k.assinatura||{};copiar(k.texto+'\n\nAssinado na tela por '+s.nome+', CPF '+cpfMask(s.cpf)+', em '+new Date(s.data).toLocaleString('pt-BR',{timeZone:TZ})+'. Aceite LGPD: sim. Código do texto: '+s.codigo,'Texto do contrato copiado.')},
+ lancCt:async(b,id)=>{const k=Object.assign({},ctById(id));await lancar(k);toast('Parcelas lançadas no Financeiro.');ctView(k)},
+ novaEnt:()=>finForm({tipo:'entrada'}),novaSai:()=>finForm({tipo:'saida'}),abrirFin:(b,id)=>finForm(S.financeiro.find(x=>x.id===id)),
+ saveFin:(b,id)=>saveFin(b,id),
+ finPago:async(b,id)=>{const d=Object.assign({},S.financeiro.find(x=>x.id===id),{pago:true,pagoEm:today()});delete d.id;if(await save('financeiro',id,d))toast(d.tipo==='entrada'?'Recebimento registrado.':'Pagamento registrado.')},
+ ff:b=>{S.ff=b.dataset.f;render()},
+ fmes:b=>{S.fm=addMonths((S.fm||today().slice(0,7))+'-01',+b.dataset.n).slice(0,7);render()},fmHoje:()=>{S.fm=today().slice(0,7);render()},
+ finCsv:()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Tipo','Descrição','Categoria',termo(),'Vencimento','Valor','Situação','Pago em','Forma']].concat(S.financeiro.slice().sort((a,b)=>(a.venc||'').localeCompare(b.venc||'')).map(x=>[x.tipo==='entrada'?'Entrada':'Saída',x.descricao,x.categoria,cli(x.clienteId)?.nome||'',fdate(x.venc),nfmt(x.valor),x.pago?'Pago':'Pendente',fdate(x.pagoEm),x.forma]));baixar('financeiro.csv','﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')},
+ aplNicho:()=>{const n=NICHOS[val('cNicho')];if(!n)return;$('#cTipos').value=n.tipos;$('#cExtras').value=n.camposExtras;$('#cTermo').value=n.termo;$('#cCatS').value=n.catSaida;if(!$('#cServ').value.trim())$('#cServ').value=n.servicos;toast('Sugestões aplicadas. Confira e toque em Salvar ajustes.')},
+ ctPadrao:()=>{$('#cCt').value=CT_PADRAO;toast('Modelo padrão colocado. Toque em Salvar ajustes.')}};
+document.addEventListener('input',e=>{const t=e.target;if(t.closest&&t.closest('#itBox')){if(t.dataset.f==='desc'){const s=servicos().find(x=>x.nome.toLowerCase()===t.value.trim().toLowerCase()),v=t.closest('.it').querySelector('[data-f="valor"]');if(s&&s.valor&&!num(v.value))v.value=nfmt(s.valor)}orcCalc()}else if(['oDesc','oParc','oVenc'].includes(t.id))orcCalc();if(t.id==='sCpf'){t.value=cpfMask(t.value)}});
+
+/* ---------- dados ---------- */
+try{const h=location.hash.slice(1);if(V[h])S.view=h}catch(_){}
+render();
+let pending=7;const timer=setTimeout(()=>{if(pending>0)$('#status').textContent='Os dados estão demorando para carregar. Verifique a internet.'},10000);
+const done=()=>{if(--pending<=0){clearTimeout(timer);$('#status').textContent=''}};
+const busy=()=>dlg.open||(S.view==='ajustes'&&!!document.activeElement?.closest?.('#view')&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))||document.activeElement?.closest?.('#mxBox')||document.activeElement?.dataset?.m||['cNome','cWa','cLink','cAss','cIg','cFb','waTxt','cTipos','cDur','cIni','cFim','busca'].includes(document.activeElement?.id);
+(async()=>{const cl=window.claude;if(!cl){$('#status').textContent='Não foi possível iniciar o sistema. Recarregue a página.';return}
+ db=await cl.use('db');cl.use('downloads').then(d=>{downloads=d;if(!busy())render()});cl.use('mcp').then(m=>{mcp=m;if(S.view==='hoje'&&!busy())render()});
+ if(!db){clearTimeout(timer);$('#status').textContent='Entre com seu e-mail e senha para ver e salvar seus dados.';return}
+ const seen={};
+ ['clientes','agenda','posts','orcamentos','contratos','financeiro'].forEach(col=>db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!seen[col]){seen[col]=1;done()}if(!busy())render();else if(S.view==='calendario'&&!dlg.open)render()},()=>{done();$('#status').textContent='Não foi possível ler os dados.'}));
+ db.doc('config/geral').onSnapshot(s=>{S.config=s.exists?s.data():null;if(!S.cfgLoaded){S.cfgLoaded=true;done();if(!S.config&&S.view==='hoje')render()}if(!busy())render();else applyBrand()},()=>{S.cfgLoaded=true;done()});
+})();
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view){S.view=h;render()}});
+}
+</script>
+</body>
+</html>
