@@ -131,6 +131,25 @@ h3{font-size:21px;line-height:1.2}
 .opt b{flex:none;width:32px;height:32px;border-radius:50%;background:#15803d;color:#fff;display:grid;place-items:center;font:700 15px 'Space Grotesk',sans-serif}
 .opt.no b{background:#334155}
 @media(max-width:820px){.lgpd .wrap{grid-template-columns:minmax(0,1fr)}}
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:34px 0 0;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--bg);display:flex;flex-direction:column}
+.plan.hi{border:2px solid var(--go)}
+.ptag{align-self:flex-start;background:#4ade80;color:#0f172a;font-weight:600;font-size:13px;border-radius:99px;padding:2px 10px;margin-bottom:10px}
+.plan h3{font-size:26px}
+.plan .for{color:var(--mute);margin:6px 0 18px;font-size:16px}
+.price{font:700 clamp(34px,4vw,42px)/1 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.price small{font:500 16px Inter,sans-serif;color:var(--mute)}
+.impl{margin:10px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line);color:var(--mute);font-size:15px}
+.impl b{color:var(--ink)}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;flex:1;font-size:16px}
+.plan li{padding:6px 0 6px 28px;position:relative}
+.plan li::before{content:"";position:absolute;left:2px;top:13px;width:14px;height:8px;border-left:2.5px solid var(--go);border-bottom:2.5px solid var(--go);transform:rotate(-45deg)}
+.plan li.plus{font-weight:600;padding-left:0}.plan li.plus::before{display:none}
+.plan .btn{justify-content:center}
+.planos .btn.sec{color:var(--ink);border-color:var(--line)}
+.pnote{color:var(--mute);font-size:14px;margin:18px 0 0;max-width:90ch}
+@media(max-width:920px){.plans{grid-template-columns:minmax(0,1fr)}}
 /* diagnóstico */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:34px 0 30px;counter-reset:s}
 .step{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--bg)}
@@ -213,11 +232,11 @@ footer small{display:block;margin-top:10px;font-size:13px}
 {"@type":"ProfessionalService","@id":"https://jrmktia.com.br/#empresa","name":"jr•mkt IA","alternateName":"JR MKT IA","url":"https://jrmktia.com.br/","telephone":"+55-41-99917-3763","description":"Tráfego pago no Google, Facebook e Instagram, atendimento automático com IA no WhatsApp e CRM para negócios de Curitiba e região.","areaServed":["Curitiba","Araucária","São José dos Pinhais","Pinhais","Colombo","Campo Largo","Fazenda Rio Grande","Almirante Tamandaré"],"address":{"@type":"PostalAddress","addressLocality":"Curitiba","addressRegion":"PR","addressCountry":"BR"},"founder":{"@id":"https://jrmktia.com.br/#eugenio"},"sameAs":["https://www.facebook.com/profile.php?id=100070207156224","https://www.instagram.com/juniorodppis/"],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Serviços","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Tráfego pago (Google, Facebook e Instagram)"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Atendimento automático com IA no WhatsApp"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"CRM e organização comercial"}},{"@type":"Offer","price":"0","priceCurrency":"BRL","itemOffered":{"@type":"Service","name":"Diagnóstico gratuito de marketing"}}]}},
 {"@type":"Person","@id":"https://jrmktia.com.br/#eugenio","name":"Eugenio Odppis Junior","jobTitle":"Fundador da jr•mkt IA","description":"Mais de 30 anos em publicidade, marketing e comunicação; ex-secretário de Comunicação Social de Araucária; graduado em Marketing, com formação em Neuromarketing e Neuroeconomia e pós em IA para Negócios pela Exame.","worksFor":{"@id":"https://jrmktia.com.br/#empresa"}},
 {"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"O diagnóstico é gratuito mesmo?","acceptedAnswer":{"@type":"Answer","text":"Sim. É uma conversa online para entender o momento do seu negócio. Você não tem compromisso de contratar nada."}},
-{"@type":"Question","name":"Preciso contratar os três serviços?","acceptedAnswer":{"@type":"Answer","text":"Não. Você pode começar por um, como o atendimento automático no WhatsApp, e somar anúncios ou CRM quando fizer sentido."}},
+{"@type":"Question","name":"O que a mensalidade cobre?","acceptedAnswer":{"@type":"Answer","text":"O nosso trabalho: suporte, ajustes, melhorias e, no Ouro, o conteúdo das redes. As ferramentas você paga direto, no seu nome, pelo preço de cada uma."}},
+{"@type":"Question","name":"Posso trocar de plano depois?","acceptedAnswer":{"@type":"Answer","text":"Pode. Você começa pelo plano que faz sentido hoje e, se o negócio crescer, é só falar com a gente que ajustamos."}},
 {"@type":"Question","name":"O atendimento automático substitui a minha equipe?","acceptedAnswer":{"@type":"Answer","text":"Não. Ele responde na hora as perguntas mais comuns, agenda e registra o contato. Também podemos criar uma IA da sua empresa, com as informações do seu negócio, para responder as perguntas mais comuns antes de passar para um atendente. Quando a conversa precisa de uma pessoa, ela passa para você ou para a sua equipe."}},
-{"@type":"Question","name":"Vocês atendem quais cidades?","acceptedAnswer":{"@type":"Answer","text":"Curitiba e região metropolitana. O diagnóstico e o acompanhamento podem ser feitos online."}},
-{"@type":"Question","name":"Quanto eu preciso investir em anúncios?","acceptedAnswer":{"@type":"Answer","text":"Depende do seu segmento e do seu objetivo. No diagnóstico a gente mostra um valor inicial que faça sentido para o seu negócio."}}]}
+{"@type":"Question","name":"Vocês atendem quais cidades?","acceptedAnswer":{"@type":"Answer","text":"Curitiba e região metropolitana. A implantação e o acompanhamento podem ser feitos online."}},
+{"@type":"Question","name":"Quanto eu preciso investir em anúncios?","acceptedAnswer":{"@type":"Answer","text":"A gestão de anúncios pode ser somada a qualquer plano por R$ 790/mês. A verba dos anúncios é paga direto às plataformas e você escolhe quanto investir."}}]}
 ]}
 </script>
 </head>
@@ -231,7 +250,7 @@ footer small{display:block;margin-top:10px;font-size:13px}
   <div class="wrap">
     <a class="logo" href="#inicio" aria-label="jr•mkt IA, início">jr<i></i>mkt<span class="ia">IA</span></a>
     <nav aria-label="Seções">
-      <a href="#servicos">Serviços</a><a href="#ao-vivo">Teste ao vivo</a><a href="#diagnostico">Diagnóstico</a><a href="#sobre">Quem faz</a><a href="#duvidas">Dúvidas</a>
+      <a href="#servicos">Serviços</a><a href="#ao-vivo">Teste ao vivo</a><a href="#planos">Planos</a><a href="#sobre">Quem faz</a><a href="#duvidas">Dúvidas</a>
     </nav>
     <a class="btn pri" href="https://wa.me/5541999173763" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp</a>
   </div>
@@ -245,7 +264,7 @@ footer small{display:block;margin-top:10px;font-size:13px}
       <p>A jr•mkt IA traz clientes com publicações e anúncios no Google, na Meta (Facebook e Instagram) e no LinkedIn, responde na hora com atendimento automático no WhatsApp e organiza cada contato num CRM até virar venda. Tudo para negócios de Curitiba e região.</p>
       <div class="ctas">
         <a class="btn pri" href="https://wa.me/5541999173763?text=Oi!%20Vim%20pelo%20site%20da%20jr%E2%80%A2mkt%20IA." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
-        <a class="btn sec" href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agendar diagnóstico</a>
+        <a class="btn sec" href="#planos">Ver planos e preços</a>
       </div>
       <div class="place"><span>Curitiba e região</span><span>Atendimento 24 horas</span><span>Mais de 30 anos de mercado</span></div>
     </div>
@@ -375,19 +394,16 @@ footer small{display:block;margin-top:10px;font-size:13px}
   </div>
 </section>
 
-<section class="band diag" id="diagnostico" aria-labelledby="t-diag">
+<section class="band planos" id="planos" aria-labelledby="t-planos">
   <div class="wrap">
-    <h2 id="t-diag" class="rv">Comece pelo diagnóstico gratuito</h2>
-    <p class="lead">Uma conversa online, sem compromisso, para entender onde o seu negócio está hoje e por onde vale começar.</p>
-    <div class="steps">
-      <div class="step rv"><span>1</span><h3>Você chama ou agenda</h3><p>Mande uma mensagem no WhatsApp ou escolha o dia e o horário na agenda online.</p></div>
-      <div class="step rv"><span>2</span><h3>A gente olha junto</h3><p>Onde sua empresa aparece na internet, onde ela some e como está o atendimento no WhatsApp.</p></div>
-      <div class="step rv"><span>3</span><h3>Você sai com um plano</h3><p>O que dá para fazer já no próximo mês, com prioridades claras para o seu negócio.</p></div>
+    <h2 id="t-planos" class="rv">Planos e preços</h2>
+    <p class="lead">Todo plano começa com um CRM/ERP para controlar clientes, vendas, agenda e financeiro. Tudo fica em contas no seu nome: você é dono dos seus dados e não depende de ninguém.</p>
+    <div class="plans">
+      <article class="plan rv"><h3>Bronze</h3><p class="for">Para organizar a empresa e conversar com os clientes pelo WhatsApp.</p><div class="price">R$ 390<small> /mês</small></div><p class="impl">+ implantação de <b>R$ 1.500</b>, uma vez<br>+ ferramentas no seu nome, pagas direto: R$ 10 a R$ 150/mês</p><ul><li>CRM/ERP completo para controlar a empresa</li><li>WhatsApp integrado ao sistema</li><li>Lembretes, confirmações e cobranças pelo WhatsApp</li><li>Mensagens para vários clientes de uma vez</li><li>Treinamento da equipe</li><li>Suporte e ajustes por WhatsApp</li></ul><a class="btn sec" href="https://wa.me/5541999173763?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Bronze%20da%20jr%E2%80%A2mkt%20IA." target="_blank" rel="noopener">Quero o Bronze</a></article>
+      <article class="plan rv hi"><span class="ptag">Mais escolhido</span><h3>Prata</h3><p class="for">Para o WhatsApp e as redes atenderem sozinhos, 24 horas.</p><div class="price">R$ 690<small> /mês</small></div><p class="impl">+ implantação de <b>R$ 2.800</b>, uma vez<br>+ ferramentas no seu nome, pagas direto: R$ 70 a R$ 360/mês</p><ul><li class="plus">Tudo do Bronze, mais:</li><li>Atendimento automático com IA no WhatsApp</li><li>Direct e comentários do Instagram e do Facebook dentro do sistema, com resposta automática</li><li>Contatos de anúncios e formulários entram sozinhos no funil</li><li>Landing page para captar clientes</li></ul><a class="btn pri" href="https://wa.me/5541999173763?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Prata%20da%20jr%E2%80%A2mkt%20IA." target="_blank" rel="noopener">Quero o Prata</a></article>
+      <article class="plan rv"><h3>Ouro</h3><p class="for">Para quem quer a gestão e o marketing completos, sem se preocupar.</p><div class="price">R$ 2.290<small> /mês</small></div><p class="impl">+ implantação de <b>R$ 4.500</b>, uma vez<br>+ ferramentas no seu nome, pagas direto: R$ 130 a R$ 410/mês</p><ul><li class="plus">Tudo do Prata, mais:</li><li>Planejamento mensal de conteúdo</li><li>Criação de 12 posts e 8 stories por mês</li><li>Postagens no Instagram, Facebook e Google</li><li>Site da empresa com até 5 páginas</li><li>Relatório mensal das redes</li></ul><a class="btn sec" href="https://wa.me/5541999173763?text=Ol%C3%A1%21%20Quero%20saber%20mais%20sobre%20o%20plano%20Ouro%20da%20jr%E2%80%A2mkt%20IA." target="_blank" rel="noopener">Quero o Ouro</a></article>
     </div>
-    <div class="ctas">
-      <a class="btn pri" href="https://wa.me/5541999173763" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
-      <a class="btn sec" href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agendar diagnóstico</a>
-    </div>
+    <p class="pnote">Valores para negócios de Curitiba e região. As ferramentas (banco de dados, WhatsApp, mensagens da Meta, IA e domínio) ficam no seu nome e você paga direto a cada uma, sem intermediário. A faixa depende do volume de mensagens. Gestão de anúncios pagos pode ser somada a qualquer plano por R$ 790/mês, com a verba paga direto às plataformas.</p>
   </div>
 </section>
 
@@ -411,12 +427,12 @@ footer small{display:block;margin-top:10px;font-size:13px}
   <div class="wrap">
     <h2 id="t-faq" class="rv">Dúvidas frequentes</h2>
     <div class="faq">
-      <details><summary>O diagnóstico é gratuito mesmo?</summary><p>Sim. É uma conversa online para entender o momento do seu negócio. Você não tem compromisso de contratar nada.</p></details>
-      <details><summary>Preciso contratar os três serviços?</summary><p>Não. Você pode começar por um, como o atendimento automático no WhatsApp, e somar anúncios ou CRM quando fizer sentido.</p></details>
+      <details><summary>O que a mensalidade cobre?</summary><p>O nosso trabalho: suporte, ajustes, melhorias e, no Ouro, o conteúdo das redes. As ferramentas você paga direto, no seu nome, pelo preço de cada uma.</p></details>
+      <details><summary>Posso trocar de plano depois?</summary><p>Pode. Você começa pelo plano que faz sentido hoje e, se o negócio crescer, é só falar com a gente que ajustamos.</p></details>
       <details><summary>O atendimento automático substitui a minha equipe?</summary><p>Não. Ele responde na hora as perguntas mais comuns, agenda e registra o contato. Também podemos criar uma IA da sua empresa, com as informações do seu negócio, para responder as perguntas mais comuns antes de passar para um atendente. Quando a conversa precisa de uma pessoa, ela passa para você ou para a sua equipe.</p></details>
       
-      <details><summary>Vocês atendem quais cidades?</summary><p>Curitiba e região metropolitana. O diagnóstico e o acompanhamento podem ser feitos online.</p></details>
-      <details><summary>Quanto eu preciso investir em anúncios?</summary><p>Depende do seu segmento e do seu objetivo. No diagnóstico a gente mostra um valor inicial que faça sentido para o seu negócio, e você acompanha o retorno de cada real investido.</p></details>
+      <details><summary>Vocês atendem quais cidades?</summary><p>Curitiba e região metropolitana. A implantação e o acompanhamento podem ser feitos online.</p></details>
+      <details><summary>Quanto eu preciso investir em anúncios?</summary><p>A gestão de anúncios pode ser somada a qualquer plano por R$ 790/mês. A verba dos anúncios é paga direto às plataformas e você escolhe quanto investir, acompanhando o retorno de cada real.</p></details>
     </div>
   </div>
 </section>
@@ -424,12 +440,12 @@ footer small{display:block;margin-top:10px;font-size:13px}
 <section class="final band" aria-labelledby="t-final">
   <div class="wrap">
     <div>
-      <h2 id="t-final">Vamos ver por onde o seu negócio começa?</h2>
-      <p>Chame no WhatsApp e peça o seu diagnóstico gratuito. A resposta é rápida, como deve ser.</p>
+      <h2 id="t-final">Vamos ver qual plano faz sentido para você?</h2>
+      <p>Chame no WhatsApp ou agende uma conversa. A resposta é rápida, como deve ser.</p>
     </div>
     <div class="ctas">
       <a class="btn pri" href="https://wa.me/5541999173763" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
-      <a class="btn sec" href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agendar diagnóstico</a>
+      <a class="btn sec" href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agendar uma conversa</a>
     </div>
   </div>
 </section>
@@ -445,7 +461,7 @@ footer small{display:block;margin-top:10px;font-size:13px}
       <li>WhatsApp: <a href="https://wa.me/5541999173763" target="_blank" rel="noopener">(41) 99917-3763</a></li>
       <li><a href="https://www.facebook.com/profile.php?id=100070207156224" target="_blank" rel="noopener">Facebook: JR Marketing de Resultados</a></li>
       <li><a href="https://www.instagram.com/juniorodppis/" target="_blank" rel="noopener">Instagram: @juniorodppis</a></li>
-      <li><a href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener">Agendar diagnóstico gratuito</a></li>
+      <li><a href="https://calendar.app.google/51ACBTT92JLogJCf6" target="_blank" rel="noopener">Agendar uma conversa</a></li>
       <li><a href="demo-crm/">CRM de demonstração</a></li>
       <li><a href="privacidade.html">Política de privacidade</a></li>
       <li>Seguimos todas as leis vigentes</li>
