@@ -36,6 +36,11 @@ header p{margin:0;opacity:.82;max-width:62ch}
 .ok .carimbo{color:var(--go)}.refazer .carimbo{color:var(--ref)}
 .lado h2,.fim h2{color:var(--tit)}
 .lado h2{font:700 24px/1.2 var(--letra),sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.regra{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.quem{margin:14px 0 4px}
+.quem input{display:block;width:100%;min-height:48px;font:16px Inter,sans-serif;color:#0f172a;background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:10px 14px}
+.efeito{margin:12px 0 0;font-size:15px}
+.resp a{color:inherit;font-weight:600}
 .info{margin:0 0 18px;color:var(--mute);font-size:15px}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 textarea{display:block;width:100%;font:16px/1.6 Inter,sans-serif;color:#0f172a;background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;resize:vertical;min-height:130px}
@@ -86,7 +91,10 @@ const guarda = {
   ler(k) { try { return localStorage.getItem(k); } catch { return null; } },
   gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
 };
-let dados;
+let dados, conferidas = 0;
+const lista = xs => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' e ' + xs.at(-1) : xs[0] || '';
+const dia = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
+const convite = () => dados.publica.length ? `Veja cada arte e ajuste o texto. Com o seu OK, ela é publicada no seu ${lista(dados.publica)}.` : 'Veja cada arte, ajuste o texto se quiser e responda OK ou Refazer.';
 
 // Contraste entre duas cores, para o texto continuar legível em qualquer marca.
 const luz = h => { const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -128,10 +136,31 @@ async function carregar() {
   }
   vestir(dados.marca);
   $('#titulo').textContent = dados.titulo;
-  $('#sub').textContent = 'Veja cada arte, ajuste o texto se quiser e responda OK ou Refazer.';
+  $('#sub').textContent = convite();
   if (!dados.artes.length) return mostrarAviso('As artes ainda não chegaram', 'Assim que estiverem prontas, elas aparecem neste mesmo link.');
   $('#main').replaceChildren(...dados.artes.map(prova), el('section', { className: 'fim', id: 'fim', hidden: true }));
-  resumo();
+  resumo(); acompanhar();
+}
+
+// Depois do OK, mostra sozinho quando a arte entrou no ar.
+let relogio;
+function acompanhar() {
+  clearTimeout(relogio);
+  const logo = dados.artes.some(a => a.publicacao && (a.publicacao.status === 'executando' || (a.publicacao.status === 'na_fila' && new Date(a.publicacao.quando) - Date.now() < 60000)));
+  if (!logo || conferidas > 30) return;
+  relogio = setTimeout(async () => {
+    conferidas++;
+    try {
+      const novo = await api('abrir');
+      dados.artes.forEach((a, i) => {
+        const n = novo.artes.find(x => x.id === a.id);
+        if (!n || n.versao !== a.versao || JSON.stringify(n.publicacao) === JSON.stringify(a.publicacao)) return;
+        a.publicacao = n.publicacao;
+        if (a.status === n.status && !$('.acoes', $('#arte-' + (i + 1)))) desenhar($('#arte-' + (i + 1)), a, i);
+      });
+    } catch {}
+    acompanhar();
+  }, 15000);
 }
 
 function prova(a, i) {
@@ -162,7 +191,7 @@ function desenhar(sec, a, i, modo) {
   lado.append(el('h2', { textContent: a.titulo || 'Arte ' + (i + 1) }),
     el('p', { className: 'info', textContent: `Arte ${i + 1} de ${dados.artes.length}` + (a.versao > 1 ? `, versão ${a.versao}` : '') }));
 
-  const ta = el('textarea', { id: 'texto-' + i, maxLength: 5000, readOnly: respondida, value: respondida ? a.texto : guarda.ler(chave) ?? a.texto });
+  const ta = el('textarea', { id: 'texto-' + i, maxLength: dados.publica.includes('Instagram') ? 2200 : 5000, readOnly: respondida, value: respondida ? a.texto : guarda.ler(chave) ?? a.texto });
   const ajusta = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 4, 620) + 'px'; };
   const nota = el('span'), voltar = el('button', { className: 'link', type: 'button', textContent: 'Voltar ao texto original' });
   const marcar = () => {
@@ -172,18 +201,23 @@ function desenhar(sec, a, i, modo) {
   };
   ta.addEventListener('input', () => { guarda.gravar(chave, ta.value); marcar(); ajusta(); });
   voltar.addEventListener('click', () => { ta.value = a.texto_original; guarda.gravar(chave, null); marcar(); ajusta(); ta.focus(); });
-  lado.append(el('label', { htmlFor: ta.id, textContent: 'Texto do post' }), ta, el('div', { className: 'sob' }, nota, voltar));
+  lado.append(el('label', { htmlFor: ta.id, textContent: 'Texto do post' }),
+    ...(respondida ? [] : [el('p', { className: 'regra', textContent: 'O texto é com você: só você altera, direto aqui. Cada mudança fica registrada com nome, data e hora.' })]), ta, el('div', { className: 'sob' }, nota, voltar));
   marcar();
 
   const erro = el('p', { className: 'erro', hidden: true });
   erro.setAttribute('role', 'alert');
+  // O nome de quem responde é pedido uma vez e vale para as outras artes.
+  const campo = el('input', { id: 'nome-' + i, maxLength: 80, autocomplete: 'name', value: guarda.ler('nome') || dados.nome || '' });
+  campo.addEventListener('input', () => { dados.nome = campo.value; guarda.gravar('nome', campo.value); document.querySelectorAll('.quem input').forEach(x => { if (x !== campo) x.value = campo.value; }); });
   const enviar = async (decisao, comentario, botao) => {
+    if (campo.value.trim().length < 2) { erro.textContent = 'Escreva o seu nome para registrar a resposta.'; erro.hidden = false; return campo.focus(); }
     const botoes = lado.querySelectorAll('button'), rotulo = botao.textContent;
     botoes.forEach(b => b.disabled = true); ta.readOnly = true; botao.textContent = 'Enviando…'; erro.hidden = true;
     try {
-      const { arte } = await api('responder', { arte_id: a.id, versao: a.versao, decisao, texto: ta.value, comentario });
+      const { arte } = await api('responder', { arte_id: a.id, versao: a.versao, decisao, texto: ta.value, comentario, nome: campo.value, publica: dados.publica.length > 0 });
       Object.assign(a, arte); guarda.gravar(chave, null);
-      desenhar(sec, a, i); sec.classList.add('bate'); resumo();
+      desenhar(sec, a, i); sec.classList.add('bate'); resumo(); conferidas = 0; acompanhar();
       $('.resp', sec).focus({ preventScroll: true });
     } catch (e) {
       erro.textContent = e.message; erro.hidden = false; botao.textContent = rotulo;
@@ -194,25 +228,36 @@ function desenhar(sec, a, i, modo) {
   if (respondida) {
     const r = el('div', { className: 'resp', tabIndex: -1 }, el('b', { textContent: a.status === 'ok' ? 'Arte aprovada' : 'Pedido de mudança enviado' }));
     if (a.comentario) r.append(el('p', { textContent: a.comentario }));
+    if (a.respondido_em) r.append(el('p', { textContent: `Registrado ${a.respondido_por ? 'por ' + a.respondido_por + ' ' : ''}em ${dia(a.respondido_em)}.` }));
+    const pub = a.publicacao;
+    if (pub) {
+      const longe = new Date(pub.quando) - Date.now() > 60000;
+      const p = el('p', { textContent: pub.status === 'concluido' ? `Publicada em ${dia(pub.quando)}. ` : pub.status === 'erro' ? 'A publicação não saiu. A jr•mkt IA já foi avisada e vai resolver.' : pub.status === 'na_fila' && longe ? `Vai ao ar em ${dia(pub.quando)}.` : 'Publicando nas suas redes…' });
+      for (const l of pub.links) if (l.link) p.append(el('a', { href: l.link, target: '_blank', rel: 'noopener', textContent: `Ver no ${l.rede === 'facebook' ? 'Facebook' : 'Instagram'}` }), ' ');
+      r.append(p);
+    }
     const m = el('button', { className: 'link', type: 'button', textContent: 'Mudar minha resposta' });
     m.addEventListener('click', () => { desenhar(sec, a, i, 'mudar'); $('.btn', sec).focus(); });
-    lado.append(r, m);
+    lado.append(r);
+    if (!pub || pub.status === 'na_fila') lado.append(m);
   } else {
-    const ok = el('button', { className: 'btn go', type: 'button', textContent: 'OK, aprovar' });
+    const ok = el('button', { className: 'btn go', type: 'button', textContent: dados.publica.length ? 'OK, publicar' : 'OK, aprovar' });
     const ref = el('button', { className: 'btn', type: 'button', textContent: 'Refazer' });
     const acoes = el('div', { className: 'acoes' }, ok, ref);
-    const com = el('textarea', { id: 'com-' + i, maxLength: 2000, placeholder: 'Ex.: trocar a foto, deixar o preço maior', value: a.comentario || '' });
+    const com = el('textarea', { id: 'com-' + i, maxLength: 2000, placeholder: 'Ex.: trocar a foto, clarear o fundo', value: a.comentario || '' });
     const mandar = el('button', { className: 'btn ref', type: 'button', textContent: 'Enviar pedido' });
     const cancelar = el('button', { className: 'btn', type: 'button', textContent: 'Cancelar' });
-    const pedido = el('div', { className: 'pedido', hidden: true }, el('label', { htmlFor: com.id, textContent: 'O que precisa mudar na arte?' }), com, el('div', { className: 'acoes' }, mandar, cancelar));
+    const pedido = el('div', { className: 'pedido', hidden: true }, el('label', { htmlFor: com.id, textContent: 'O que precisa mudar na imagem?' }), el('p', { className: 'regra', textContent: 'Mudança de texto não entra aqui: escreva direto no texto do post.' }), com, el('div', { className: 'acoes' }, mandar, cancelar));
     ok.addEventListener('click', () => enviar('ok', '', ok));
     ref.addEventListener('click', () => { acoes.hidden = true; pedido.hidden = false; com.focus(); });
     cancelar.addEventListener('click', () => { pedido.hidden = true; acoes.hidden = false; erro.hidden = true; ref.focus(); });
     mandar.addEventListener('click', () => {
-      if (!com.value.trim()) { erro.textContent = 'Conte o que precisa mudar para enviar o pedido.'; erro.hidden = false; return com.focus(); }
+      if (!com.value.trim()) { erro.textContent = 'Conte o que precisa mudar na imagem para enviar o pedido.'; erro.hidden = false; return com.focus(); }
       enviar('refazer', com.value, mandar);
     });
-    lado.append(acoes, pedido);
+    const quando = a.publicar_em && new Date(a.publicar_em) > Date.now() ? `em ${dia(a.publicar_em)}` : 'na hora';
+    lado.append(el('div', { className: 'quem' }, el('label', { htmlFor: campo.id, textContent: 'Quem está respondendo' }), campo), acoes, pedido);
+    if (dados.publica.length) lado.append(el('p', { className: 'efeito', textContent: `Com o OK, a arte e o texto saem ${quando} no seu ${lista(dados.publica)}.` }));
   }
   lado.append(erro);
   sec.replaceChildren(fig, lado);
