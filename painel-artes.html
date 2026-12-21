@@ -42,6 +42,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 Inter,sans-serif;
 form{display:grid;gap:12px}
 label{font-weight:600;font-size:15px;display:grid;gap:5px}
 input,textarea{font:16px/1.5 Inter,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-height:46px}
+select{font:16px Inter,sans-serif;min-height:46px;border:1.5px solid var(--line);border-radius:6px;background:#fff;padding:8px 10px;width:100%}
+input[type=color]{padding:4px;height:46px;cursor:pointer}
+.cores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.amostra{padding:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700;font-size:20px}
+.amostra img{max-height:46px;max-width:180px;display:block}
+.amostra b{font:600 15px Inter,sans-serif;padding:9px 16px;border-radius:6px}
 textarea{min-height:120px;resize:vertical}
 .caixa{background:#f3f6fa;padding:16px;margin-top:12px}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -63,7 +69,7 @@ textarea{min-height:120px;resize:vertical}
     <h1>Artes para aprovação</h1><p class="sub" id="sub" aria-live="polite"></p>
     <div class="linha"><button class="btn go" id="novo" type="button">Novo pacote</button><button class="link" id="verArq" type="button">Ver arquivados</button></div>
     <form id="fNovo" class="caixa" hidden>
-      <div class="dois"><label>Cliente<input name="cliente" maxlength="120" required></label><label>Nome do pacote<input name="titulo" maxlength="160" required placeholder="Ex.: Posts de janeiro"></label></div>
+      <div class="dois"><label>Cliente<input name="cliente" maxlength="120" required list="clientes" autocomplete="off"><datalist id="clientes"></datalist></label><label>Nome do pacote<input name="titulo" maxlength="160" required placeholder="Ex.: Posts de janeiro"></label></div>
       <label>WhatsApp do cliente, com DDD (opcional)<input name="whatsapp" inputmode="tel" maxlength="30"></label>
       <p class="erro" role="alert" hidden></p>
       <div class="linha"><button class="btn go">Criar pacote</button><button class="link" type="button" id="cancNovo">Cancelar</button></div>
@@ -78,6 +84,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...f) => { const e = Object.assign(document.createElement(tag), props); e.append(...f); return e; };
 const loja = { ler() { try { return localStorage.getItem('jr-painel') || ''; } catch { return ''; } }, gravar(v) { try { v ? localStorage.setItem('jr-painel', v) : localStorage.removeItem('jr-painel'); } catch {} } };
 // O primeiro acesso pode vir com a chave no link; ela sai do endereço em seguida.
+let marcas = [], fontes = [];
 let chave = location.hash.slice(1) || loja.ler(), arquivados = false, ultimo = '';
 if (location.hash) history.replaceState(null, '', location.pathname);
 
@@ -106,11 +113,13 @@ async function entrar() {
 $('#fChave').addEventListener('submit', ev => { ev.preventDefault(); chave = $('#chave').value.trim(); $('#eChave').hidden = true; entrar(); });
 
 async function atualizar(forcar) {
-  const { pacotes } = await api('painel_listar', { arquivados });
+  const r = await api('painel_listar', { arquivados }), { pacotes } = r;
+  ({ marcas, fontes } = r);
   // Os links das imagens mudam a cada consulta; só redesenha quando o conteúdo muda.
-  const marca = JSON.stringify(pacotes, (k, v) => k === 'url' ? undefined : v);
+  const marca = JSON.stringify(pacotes, (k, v) => k === 'url' || k === 'logo' ? undefined : v);
   if (!forcar && marca === ultimo) return;
   ultimo = marca; desenhar(pacotes);
+  $('#clientes').replaceChildren(...marcas.map(m => el('option', { value: m.cliente })));
 }
 function desenhar(ps) {
   const artes = ps.flatMap(p => p.artes), n = s => artes.filter(a => a.status === s).length;
@@ -129,6 +138,7 @@ function pacote(p) {
   const area = el('div');
   sec.append(el('div', { className: 'artes' }, ...p.artes.map(a => arte(p, a))), area, el('div', { className: 'linha' },
     ...(arquivados ? [] : [botao('Adicionar artes', 'btn go', () => formArte(area, p))]),
+    ...(arquivados ? [] : [botao('Marca do cliente', 'link', () => formMarca(area, p))]),
     botao(arquivados ? 'Reativar pacote' : 'Arquivar pacote', 'link', b => agir(b, 'painel_arquivar', { pacote_id: p.id, arquivado: !arquivados }, arquivados ? 'Pacote reativado' : 'Pacote arquivado. O link do cliente foi desligado.'))));
   return sec;
 }
@@ -153,12 +163,45 @@ function arte(p, a) {
     botao('Remover', 'link sai', b => { if (b.dataset.certo) return agir(b, 'painel_remover', { arte_id: a.id }, 'Arte removida'); b.dataset.certo = 1; b.textContent = 'Toque de novo para remover'; })), area);
   return el('div', { className: 'arte' }, el('div', {}, midia(a)), d);
 }
-async function subir(pacote_id, f) {
+async function subir(destino, f) {
   if (f.size > 50 * 1024 * 1024) throw new Error(`${f.name} passa de 50 MB.`);
-  const { caminho, url } = await api('painel_envio', { pacote_id, mime: f.type });
+  const { caminho, url } = await api('painel_envio', { ...destino, mime: f.type });
   const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': f.type }, body: f }).catch(() => null);
   if (!r || !r.ok) throw new Error(`${f.name} não foi enviado. Tente de novo.`);
   return caminho;
+}
+function formMarca(area, p) {
+  if (area.firstChild) return area.replaceChildren();
+  const m = marcas.find(x => x.id === p.marca_id);
+  const cor = c => el('input', { type: 'color', value: m[c] });
+  const topo = cor('topo'), fundo = cor('fundo'), destaque = cor('destaque');
+  const fonte = el('select', {}, ...fontes.map(f => el('option', { value: f, textContent: f, selected: f === m.fonte })));
+  const logo = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+  const am = el('div', { className: 'amostra' }), erro = el('p', { className: 'erro', hidden: true }), salvar = el('button', { className: 'btn go', textContent: 'Salvar marca' });
+  erro.setAttribute('role', 'alert');
+  let previa = m.logo;
+  const texto = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return r * .299 + g * .587 + b * .114 > 150 ? '#0f172a' : '#fff'; };
+  const pintar = () => {
+    if (fonte.value !== 'Space Grotesk') document.head.append(el('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fonte.value)}:wght@700&display=swap` }));
+    am.style.cssText = `background:${topo.value};color:${texto(topo.value)};border-bottom:26px solid ${fundo.value};font-family:'${fonte.value}',sans-serif`;
+    const b = el('b', { textContent: 'OK, aprovar' }); b.style.cssText = `background:${destaque.value};color:${texto(destaque.value)}`;
+    am.replaceChildren(previa ? el('img', { src: previa, alt: m.cliente }) : el('span', { textContent: m.cliente }), el('span', { textContent: p.titulo }), b);
+  };
+  [topo, fundo, destaque, fonte].forEach(x => x.addEventListener('input', pintar));
+  logo.addEventListener('change', () => { previa = logo.files[0] ? URL.createObjectURL(logo.files[0]) : m.logo; pintar(); });
+  const f = el('form', { className: 'caixa' }, am,
+    el('label', {}, 'Logo, de preferência PNG sem fundo' + (m.logo ? ' (deixe vazio para manter a atual)' : ''), logo),
+    el('div', { className: 'cores' }, el('label', {}, 'Topo', topo), el('label', {}, 'Fundo', fundo), el('label', {}, 'Botões', destaque)),
+    el('label', {}, 'Letra dos títulos', fonte), erro, el('div', { className: 'linha' }, salvar, botao('Cancelar', 'link', () => area.replaceChildren())));
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); erro.hidden = true; salvar.disabled = true;
+    try {
+      const novo = logo.files[0] ? await subir({ marca_id: m.id }, logo.files[0]) : undefined;
+      await api('painel_marca', { marca_id: m.id, topo: topo.value, fundo: fundo.value, destaque: destaque.value, fonte: fonte.value, logo: novo });
+      await atualizar(true); toast(`Marca de ${m.cliente} salva`);
+    } catch (e) { erro.textContent = e.message; erro.hidden = false; salvar.disabled = false; }
+  });
+  pintar(); area.append(f);
 }
 function formArte(area, p, a) {
   if (area.firstChild) return area.replaceChildren();
@@ -181,14 +224,14 @@ function formArte(area, p, a) {
       if (a) {
         env.textContent = 'Enviando…';
         const novo = arq.files[0];
-        await api('painel_nova_versao', { arte_id: a.id, texto: campos[0].x.value, caminho: novo ? await subir(p.id, novo) : undefined });
+        await api('painel_nova_versao', { arte_id: a.id, texto: campos[0].x.value, caminho: novo ? await subir({ pacote_id: p.id }, novo) : undefined });
       } else for (let i = 0; i < campos.length;) {
         env.textContent = `Enviando, faltam ${campos.length}…`;
         const c = campos[i];
-        await api('painel_arte', { pacote_id: p.id, titulo: c.t.value, texto: c.x.value, caminho: await subir(p.id, c.f) });
+        await api('painel_arte', { pacote_id: p.id, titulo: c.t.value, texto: c.x.value, caminho: await subir({ pacote_id: p.id }, c.f) });
         c.no.remove(); campos.splice(i, 1); // se uma falhar, só as restantes são reenviadas
       }
-      toast(a ? 'Nova versão no link do cliente' : 'Artes adicionadas'); await atualizar(true);
+      await atualizar(true); toast(a ? "Nova versão no link do cliente" : "Artes adicionadas");
     } catch (e) { erro.textContent = e.message; erro.hidden = false; env.disabled = false; env.textContent = rot; }
   });
   area.append(f); arq.focus();

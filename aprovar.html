@@ -5,62 +5,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Aprovação de artes · jr•mkt IA</title>
+<title>Aprovação de artes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Ideia: a prova de gráfica. A arte fica na mesa de luz, o texto ao lado,
-   e a decisão do cliente vira um carimbo em cima da arte. */
-:root{color-scheme:light;--mesa:#e6ebf2;--papel:#fff;--ink:#0f172a;--mute:#51607a;--line:#c9d2df;--go:#15803d;--mint:#dcfce7;--ref:#9a3412;--ref-bg:#ffedd5}
+   e a decisão do cliente vira um carimbo em cima da arte.
+   Cores, letra dos títulos e logo vêm da marca de cada cliente; verde e laranja só indicam a resposta. */
+:root{color-scheme:light;--mesa:#e6ebf2;--papel:#fff;--ink:#0f172a;--mute:#51607a;--line:#c9d2df;--go:#15803d;--mint:#dcfce7;--ref:#9a3412;--ref-bg:#ffedd5;--topo:#0f172a;--no-topo:#fff;--dest:#15803d;--no-dest:#fff;--barra:#0f172a;--no-barra:#fff;--tit:#0f172a;--lnk:#15803d;--letra:'Space Grotesk'}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--mesa);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .larg{max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-header{background:#0f172a;color:#fff;padding:20px 0 28px}
-.logo{font:700 24px 'Space Grotesk',sans-serif;letter-spacing:-1px;display:flex;align-items:baseline;gap:3px}
-.logo i{width:7px;height:7px;border-radius:50%;background:#4ade80}
-.logo span{margin-left:.35em;background:#4ade80;color:#0f172a;font-size:.62em;letter-spacing:0;padding:.1em .32em .12em;border-radius:.25em;line-height:1;align-self:center}
-h1{font:700 clamp(27px,5vw,42px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:26px 0 8px;text-wrap:balance}
-header p{margin:0;color:#cbd5e1;max-width:62ch}
-.barra{position:sticky;top:0;z-index:5;background:#0f172a;color:#fff;border-top:1px solid #26334d}
+header{background:var(--topo);color:var(--no-topo);padding:24px 0 28px}
+.marca{min-height:40px;display:flex;align-items:center;font:700 22px var(--letra),sans-serif}
+.marca img{display:block;max-width:min(250px,70vw);max-height:76px}
+h1{font:700 clamp(27px,5vw,42px)/1.1 var(--letra),sans-serif;letter-spacing:-.03em;margin:26px 0 8px;text-wrap:balance}
+header p{margin:0;opacity:.82;max-width:62ch}
+.barra{position:sticky;top:0;z-index:5;background:var(--barra);color:var(--no-barra)}
 .barra .larg{display:flex;align-items:center;gap:14px;min-height:50px;font-weight:500;font-size:15px}
 .marcas{display:flex;gap:6px;flex-wrap:wrap}
-.marcas a{width:26px;height:26px;display:grid;place-items:center;border:1.5px solid #64748b;border-radius:4px;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.marcas a{width:26px;height:26px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:4px;color:inherit;text-decoration:none;font-size:13px;font-weight:600}
 .marcas a.ok{background:#4ade80;border-color:#4ade80;color:#0f172a}
 .marcas a.refazer{background:#fdba74;border-color:#fdba74;color:#0f172a}
 .prova{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);padding:clamp(28px,5vw,56px) 0;border-bottom:1px solid var(--line);scroll-margin-top:50px;align-items:start}
 .arte{position:relative;margin:0}
 .arte img,.arte video{display:block;width:100%;height:auto;max-height:82vh;object-fit:contain;background:var(--papel);box-shadow:0 1px 2px #0f172a33,0 14px 34px -14px #0f172a59}
 .sem{padding:60px 20px;background:var(--papel);text-align:center;color:var(--mute)}
-.carimbo{position:absolute;right:-8px;top:-16px;pointer-events:none;font:700 clamp(28px,4vw,42px)/1 'Space Grotesk',sans-serif;letter-spacing:-.02em;padding:.24em .42em .28em;border:.11em solid;border-radius:.16em;rotate:-9deg;background:#ffffffeb}
+.carimbo{position:absolute;right:-8px;top:-16px;pointer-events:none;font:700 clamp(28px,4vw,42px)/1 var(--letra),sans-serif;letter-spacing:-.02em;padding:.24em .42em .28em;border:.11em solid;border-radius:.16em;rotate:-9deg;background:#ffffffeb}
 .ok .carimbo{color:var(--go)}.refazer .carimbo{color:var(--ref)}
-.lado h2{font:700 24px/1.2 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.lado h2,.fim h2{color:var(--tit)}
+.lado h2{font:700 24px/1.2 var(--letra),sans-serif;letter-spacing:-.02em;margin:0 0 4px}
 .info{margin:0 0 18px;color:var(--mute);font-size:15px}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-textarea{display:block;width:100%;font:16px/1.6 Inter,sans-serif;color:var(--ink);background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;resize:vertical;min-height:130px}
-textarea:read-only{background:transparent}
+textarea{display:block;width:100%;font:16px/1.6 Inter,sans-serif;color:#0f172a;background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;resize:vertical;min-height:130px}
+textarea:read-only{background:color-mix(in srgb,var(--papel) 70%,var(--mesa));color:var(--ink)}
 .sob{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:14px;color:var(--mute)}
-.link{background:none;border:0;padding:0 2px;min-height:44px;font:600 14px Inter,sans-serif;color:var(--go);text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex:none}
+.link{background:none;border:0;padding:0 2px;min-height:44px;font:600 14px Inter,sans-serif;color:var(--lnk);text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex:none}
 .acoes{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:8px}
 .btn{min-height:56px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 17px Inter,sans-serif;cursor:pointer;padding:8px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.btn.go{background:var(--go);border-color:var(--go);color:#fff}
+.btn.go{background:var(--dest);border-color:var(--dest);color:var(--no-dest)}
 .btn.ref{background:var(--ref);border-color:var(--ref);color:#fff}
 .btn:disabled{opacity:.55;cursor:progress}
 .pedido{margin-top:10px}
 .pedido textarea{min-height:96px}
-.resp{border-radius:6px;padding:14px 16px;margin-top:8px}
+.resp{color:#0f172a;border-radius:6px;padding:14px 16px;margin-top:8px}
 .ok .resp{background:var(--mint)}.refazer .resp{background:var(--ref-bg)}
 .resp b{display:block}.resp p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.erro{color:#b91c1c;font-weight:500;margin:10px 0 0}
+.erro{color:#991b1b;background:#fef2f2;border-radius:6px;padding:10px 14px;font-weight:500;margin:10px 0 0}
 .fim{padding:44px 0 60px}
-.fim h2{font:700 28px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.fim h2{font:700 28px/1.15 var(--letra),sans-serif;letter-spacing:-.02em;margin:0 0 8px}
 .fim p{margin:0 0 18px;max-width:60ch}
 .aviso{padding:64px 0;min-height:46vh}
-.aviso h2{font:700 26px 'Space Grotesk',sans-serif;margin:0 0 8px}
-footer{background:#0f172a;color:#b6c2d4;font-size:14px;padding:24px 0}
-footer .larg{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{color:#fff}
+.aviso h2{font:700 26px var(--letra),sans-serif;margin:0 0 8px}
+footer{background:var(--barra);color:var(--no-barra);font-size:14px;padding:24px 0}
+footer .larg{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{color:inherit}
 :focus-visible{outline:3px solid #2563eb;outline-offset:2px}
-.barra :focus-visible,footer :focus-visible{outline-color:#4ade80}
+.barra :focus-visible,footer :focus-visible{outline-color:currentColor}
 @media(max-width:760px){.prova{grid-template-columns:1fr}.arte img,.arte video{max-height:none}.barra .larg{gap:10px}}
 @media(max-width:380px){.acoes{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.bate .carimbo{animation:bate .32s cubic-bezier(.2,.9,.3,1.2)}@keyframes bate{from{scale:2.1;opacity:0}60%{scale:.94;opacity:1}to{scale:1}}}
@@ -68,13 +69,13 @@ footer .larg{display:flex;flex-wrap:wrap;gap:6px 22px}footer a{color:#fff}
 </head>
 <body>
 <header><div class="larg">
-  <div class="logo" aria-label="jr•mkt IA">jr<i></i>mkt<span>IA</span></div>
+  <div class="marca" id="marca"></div>
   <h1 id="titulo">Suas artes para aprovar</h1>
   <p id="sub">Veja cada arte, ajuste o texto se quiser e responda OK ou Refazer.</p>
 </div></header>
 <div class="barra" id="barra" hidden><div class="larg"><span id="conta" aria-live="polite"></span><nav class="marcas" id="marcas" aria-label="Ir para a arte"></nav></div></div>
 <main class="larg" id="main"><div class="aviso" id="aviso"><p>Carregando as artes…</p></div></main>
-<footer><div class="larg"><span>Seguimos todas as leis vigentes</span><a href="privacidade.html">Política de privacidade</a><a href="https://wa.me/5541999173763">WhatsApp (41) 99917-3763</a></div></footer>
+<footer><div class="larg"><span>Página preparada pela jr•mkt IA</span><span>Seguimos todas as leis vigentes</span><a href="privacidade.html">Política de privacidade</a><a href="https://wa.me/5541999173763">WhatsApp (41) 99917-3763</a></div></footer>
 <script>
 const API = 'https://lpddrmhohllwnbcnzhrs.supabase.co/functions/v1/aprovar-artes';
 const ZAP = '5541999173763';
@@ -86,6 +87,21 @@ const guarda = {
   gravar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
 };
 let dados;
+
+// Contraste entre duas cores, para o texto continuar legível em qualquer marca.
+const luz = h => { const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const sobre = c => contraste('#ffffff', c) >= contraste('#0f172a', c) ? '#ffffff' : '#0f172a';
+function vestir(m) {
+  const escuro = contraste('#ffffff', m.topo) >= 4.5, barra = escuro ? m.topo : m.destaque;
+  const lnk = contraste(m.destaque, m.fundo) >= 4.5 ? m.destaque : sobre(m.fundo);
+  const css = { mesa: m.fundo, ink: sobre(m.fundo), mute: `color-mix(in srgb, ${sobre(m.fundo)} 72%, ${m.fundo})`, line: `color-mix(in srgb, ${sobre(m.fundo)} 20%, ${m.fundo})`,
+    topo: m.topo, 'no-topo': sobre(m.topo), dest: m.destaque, 'no-dest': sobre(m.destaque), barra, 'no-barra': sobre(barra), tit: lnk, lnk, letra: `'${m.fonte}'` };
+  for (const k in css) document.documentElement.style.setProperty('--' + k, css[k]);
+  if (m.fonte !== 'Space Grotesk') document.head.append(el('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${encodeURIComponent(m.fonte)}:wght@500;700&display=swap` }));
+  $('#marca').replaceChildren(m.logo ? el('img', { src: m.logo, alt: m.cliente }) : m.cliente);
+  document.title = `Aprovação de artes, ${m.cliente}`;
+}
 
 async function api(acao, corpo) {
   let r;
@@ -110,8 +126,9 @@ async function carregar() {
       ? mostrarAviso('Este link não está mais ativo', 'Peça um novo link para a jr•mkt IA pelo WhatsApp (41) 99917-3763.')
       : mostrarAviso('As artes não carregaram', e.message, true);
   }
+  vestir(dados.marca);
   $('#titulo').textContent = dados.titulo;
-  $('#sub').textContent = `${dados.cliente}, veja cada arte, ajuste o texto se quiser e responda OK ou Refazer.`;
+  $('#sub').textContent = 'Veja cada arte, ajuste o texto se quiser e responda OK ou Refazer.';
   if (!dados.artes.length) return mostrarAviso('As artes ainda não chegaram', 'Assim que estiverem prontas, elas aparecem neste mesmo link.');
   $('#main').replaceChildren(...dados.artes.map(prova), el('section', { className: 'fim', id: 'fim', hidden: true }));
   resumo();
