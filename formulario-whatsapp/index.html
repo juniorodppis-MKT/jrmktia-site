@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha do WhatsApp Business · jr•mkt IA</title>
+<meta name="description" content="Preencha os dados do seu WhatsApp Business: perfil, horário, mensagens automáticas, catálogo e etiquetas.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Ficha do seu WhatsApp Business">
+<meta property="og:description" content="Preencha com calma, pelo celular ou pelo computador. Tudo fica salvo sozinho.">
+<meta property="og:url" content="https://jrmktia.com.br/formulario-whatsapp/">
+<meta property="og:locale" content="pt_BR">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f4,#0b1120);--card:light-dark(#ffffff,#111a2c);--ink:light-dark(#0f172a,#e8edf5);--mute:light-dark(#475467,#9aa8bd);--line:light-dark(#d5dde6,#2a3a57);--go:light-dark(#15803d,#4ade80);--soft:light-dark(#ecfdf3,#13301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:var(--go)}
+:focus-visible{outline:3px solid #4ade80;outline-offset:2px}
+.logo{font:700 24px/1 'Space Grotesk',sans-serif;letter-spacing:-1px;display:inline-flex;align-items:center;color:#fff}
+.logo i{width:.3em;height:.3em;border-radius:50%;background:#4ade80;display:inline-block;margin:0 .06em;transform:translateY(.12em)}
+.logo .ia{margin-left:.3em;background:#4ade80;color:#0f172a;font-size:.66em;letter-spacing:0;padding:.14em .34em .16em;border-radius:.26em;line-height:1}
+/* topo */
+.hero{background:#0f172a;color:#fff;padding:28px max(5vw,16px) 40px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-20%;top:-60%;width:70vw;height:70vw;max-width:800px;max-height:800px;background:radial-gradient(circle,rgba(74,222,128,.2),rgba(15,23,42,0) 62%);pointer-events:none}
+.hero .in{max-width:880px;margin:0 auto;position:relative}
+.hero h1{font-size:clamp(32px,5.4vw,50px);line-height:1.05;margin:34px 0 14px}
+.hero p{color:#cbd5e1;font-size:18px;margin:0;max-width:640px}
+.steps{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;color:#cbd5e1;font-size:15px;padding:0;list-style:none}
+.steps li{display:flex;gap:8px;align-items:center}
+.steps b{width:24px;height:24px;border-radius:50%;background:#4ade80;color:#0f172a;display:grid;place-items:center;font-size:13px}
+/* barra fixa */
+.bar{position:sticky;top:0;z-index:5;background:#0f172a;border-top:1px solid #1e293b;padding:10px max(5vw,16px);color:#e2e8f0}
+.bar .in{max-width:880px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.track{flex:1 1 180px;height:10px;border-radius:9px;background:#1e293b;overflow:hidden}
+.track span{display:block;height:100%;width:0;background:#4ade80;border-radius:9px;transition:width .3s}
+.bar small{font-size:14px;white-space:nowrap}
+.nav{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px}
+.nav a{flex:none;color:#cbd5e1;text-decoration:none;font-size:14px;padding:4px 10px;border-radius:20px;border:1px solid #334155}
+.nav a:hover{border-color:#4ade80;color:#fff}
+/* seções */
+main{max-width:880px;margin:0 auto;padding:28px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,32px);margin-bottom:22px}
+section h2{font-size:clamp(24px,3.6vw,32px);line-height:1.1;display:flex;gap:12px;align-items:center}
+section h2 b{flex:none;width:36px;height:36px;border-radius:10px;background:#0f172a;color:#4ade80;display:grid;place-items:center;font-size:18px}
+:root[data-theme=dark] section h2 b{background:#4ade80;color:#0f172a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) section h2 b{background:#4ade80;color:#0f172a}}
+.why{color:var(--mute);margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.full{grid-column:1/-1}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:15px}
+label .hint{display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:2px}
+input[type=text],input[type=email],input[type=tel],input[type=url],input[type=time],textarea,select{width:100%;margin-top:6px;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--go);outline:none;box-shadow:0 0 0 3px rgba(74,222,128,.3)}
+.count{display:block;text-align:right;font-size:13px;color:var(--mute);margin-top:4px}
+.count.over{color:#dc2626;font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#15803d;flex:none}
+/* horários */
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.day input[type=time]{margin:0}
+.day.off input[type=time]{opacity:.35}
+@media(max-width:520px){.day{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.day .chk{grid-column:1/-1}}
+/* listas repetíveis */
+.item{border:1.5px dashed var(--line);border-radius:14px;padding:16px;margin-bottom:14px;position:relative}
+.item h3{font-size:17px;margin-bottom:10px}
+.rm{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--mute);font:500 14px Inter;cursor:pointer;min-height:36px;padding:0 10px;border-radius:8px}
+.rm:hover{color:#dc2626;background:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 22px;border-radius:14px;font:600 16px Inter,sans-serif;border:2px solid transparent;cursor:pointer;text-decoration:none}
+.btn.pri{background:#4ade80;color:#0f172a}
+.btn.pri:hover{background:#22c55e}
+.btn.add{background:transparent;border-color:var(--go);color:var(--go)}
+.btn.add:hover{background:var(--soft)}
+.btn.sec{background:transparent;border-color:var(--line);color:var(--ink)}
+.tip{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px}
+/* envio */
+.send{background:#0f172a;color:#fff;border-color:#0f172a}
+.send .why{color:#cbd5e1}
+.send h2 b{background:#4ade80;color:#0f172a}
+.missing{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}
+.missing a{display:inline-block;font-size:14px;color:#fde68a;border:1px solid #854d0e;border-radius:20px;padding:4px 12px;text-decoration:none}
+.missing .ok{color:#4ade80;border-color:#166534}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.send .btn.sec{color:#fff;border-color:#334155}
+.status{font-size:14px;color:#94a3b8;margin-top:14px}
+.after{margin-top:18px;padding-top:16px;border-top:1px solid #1e293b;color:#cbd5e1;font-size:15px}
+.after a{color:#4ade80}
+[hidden]{display:none!important}
+.foto{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px}
+.foto .img{width:120px;height:120px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:13px;color:var(--mute);text-align:center;overflow-wrap:anywhere;padding:0}
+.foto .img img{width:100%;height:100%;object-fit:cover}
+.foto .st{font-size:14px;color:var(--mute);margin:8px 0 0}.foto .st.ok{color:var(--go)}.foto .st.err{color:#dc2626}
+.foto .st button{font:600 14px Inter;color:var(--go);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:32px}
+.foto label+label{margin-top:12px}
+@media(max-width:520px){.foto{grid-template-columns:minmax(0,1fr)}.foto .img{width:100%;height:180px}.foto .rm{background:var(--card);color:var(--ink);top:22px;right:22px;border:1px solid var(--line)}}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick:focus-within{outline:3px solid #4ade80;outline-offset:2px}
+.gate p{margin:0 0 14px}.gate .more{color:var(--mute);font-size:15px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 40px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track span{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="in">
+    <span class="logo" aria-label="jr•mkt IA">jr<i></i>mkt<span class="ia">IA</span></span>
+    <h1>Ficha do seu WhatsApp Business</h1>
+    <p>Preencha com calma. Com essas informações a gente deixa o seu WhatsApp completo: perfil, horário, mensagens automáticas, catálogo e etiquetas.</p>
+    <ul class="steps">
+      <li><b>1</b>Preencha o que souber</li>
+      <li><b>2</b>Tudo fica salvo sozinho</li>
+      <li><b>3</b>Toque em “Enviar pelo WhatsApp”</li>
+    </ul>
+  </div>
+</header>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="track" role="progressbar" aria-label="Quanto da ficha está preenchido" aria-valuemin="0" aria-valuemax="100" id="pbar"><span id="pfill"></span></div>
+    <small id="ptxt">0% preenchido</small>
+    <nav class="nav" aria-label="Partes da ficha">
+      <a href="#negocio">Negócio</a><a href="#horario">Horário</a><a href="#mensagens">Mensagens</a><a href="#rapidas">Respostas rápidas</a><a href="#catalogo">Catálogo</a><a href="#fotos">Fotos</a><a href="#etiquetas">Etiquetas</a><a href="#link">Link</a><a href="#enviar">Enviar</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+
+<section class="gate" id="gate">
+  <p>A jr•mkt IA usa as respostas e as fotos desta ficha só para configurar o seu WhatsApp e falar com você sobre isso. Nada é vendido ou repassado.</p>
+  <div class="more" id="lgmore" hidden>
+    <p>A Lei Geral de Proteção de Dados (Lei 13.709/2018) garante que você saiba o que é feito com os seus dados e possa mudar de ideia a qualquer momento. As respostas e as fotos ficam guardadas no nosso sistema de cadastro enquanto houver atendimento ou contrato com você.</p>
+    <p>Para ver, corrigir ou apagar os seus dados, mande APAGAR MEUS DADOS no WhatsApp (41) 99917-3763. O texto completo está na <a href="../privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p>
+  </div>
+  <div class="acts"><button type="button" class="btn pri" id="lgok">Aceito</button><button type="button" class="btn sec" id="lgread">Quero ler sobre a LGPD</button></div>
+</section>
+
+<div id="ficha" hidden>
+
+<section id="negocio">
+  <h2><b>1</b>Sobre o seu negócio</h2>
+  <p class="why">É o que aparece quando o cliente toca no nome da sua empresa no WhatsApp.</p>
+  <div class="grid">
+    <label>Nome da empresa (como aparece no WhatsApp)
+      <input type="text" id="f_nome" data-k="nome" placeholder="Ex.: Pizzaria Bella Massa">
+    </label>
+    <label>Seu nome (responsável)
+      <input type="text" id="f_resp" data-k="responsavel" placeholder="Ex.: Mariana Souza" autocomplete="name">
+    </label>
+    <label>Número do WhatsApp da empresa
+      <input type="tel" id="f_tel" data-k="whatsapp" placeholder="Ex.: (41) 99999-0000" autocomplete="tel">
+    </label>
+    <label>Categoria do negócio
+      <span class="hint">O tipo de negócio que você é</span>
+      <input type="text" id="f_cat" data-k="categoria" placeholder="Ex.: Restaurante, Salão de beleza, Clínica">
+    </label>
+    <label class="full">Descrição da empresa
+      <span class="hint">Em poucas linhas: o que você faz, para quem e o seu diferencial</span>
+      <textarea id="f_desc" data-k="descricao" data-max="512" placeholder="Ex.: Pizzas artesanais de fermentação natural no Batel. Entrega em até 40 minutos e retirada no balcão."></textarea>
+      <span class="count" data-for="f_desc"></span>
+    </label>
+    <label class="full">Endereço completo
+      <span class="hint">Deixe em branco se não atende no local</span>
+      <input type="text" id="f_end" data-k="endereco" placeholder="Ex.: Rua Exemplo, 123, Batel, Curitiba - PR, 80000-000">
+    </label>
+    <label>E-mail de contato
+      <input type="email" id="f_email" data-k="email" placeholder="Ex.: contato@suaempresa.com.br" autocomplete="email">
+    </label>
+    <label>Site
+      <input type="url" id="f_site" data-k="site" placeholder="Ex.: https://suaempresa.com.br">
+    </label>
+    <label>Instagram
+      <input type="text" id="f_insta" data-k="instagram" placeholder="Ex.: @suaempresa">
+    </label>
+    <label>Outro link (cardápio, agenda, loja)
+      <input type="url" id="f_site2" data-k="site2" placeholder="Ex.: https://linktr.ee/suaempresa">
+    </label>
+    <label class="full">Quais são os principais problemas que você quer resolver?
+      <span class="hint">No atendimento, nas vendas ou na organização. Pode listar um por linha</span>
+      <textarea id="f_prob" data-k="problemas" placeholder="Ex.: Demoro para responder no fim de semana. Esqueço de retornar orçamentos. Repito a mesma resposta o dia todo."></textarea>
+    </label>
+  </div>
+</section>
+
+<section id="horario">
+  <h2><b>2</b>Horário de atendimento</h2>
+  <p class="why">Marque os dias em que você atende e o horário de cada um.</p>
+  <div class="days" id="days"></div>
+  <label style="margin-top:16px">Observação sobre horário
+    <input type="text" id="f_hobs" data-k="horario_obs" placeholder="Ex.: Fechado em feriados. Almoço das 12h às 13h.">
+  </label>
+</section>
+
+<section id="mensagens">
+  <h2><b>3</b>Mensagens automáticas</h2>
+  <p class="why">O WhatsApp responde sozinho nesses dois momentos. Escreva do seu jeito; a gente ajusta se precisar.</p>
+  <div class="grid">
+    <label class="full">Mensagem de boas-vindas
+      <span class="hint">Vai para quem fala com você pela primeira vez</span>
+      <textarea id="f_saud" data-k="saudacao" placeholder="Ex.: Olá! Que bom ter você aqui 😊 Me conta o que você procura que eu já te ajudo. Nosso cardápio está no catálogo."></textarea>
+    </label>
+    <label class="full">Mensagem de ausência
+      <span class="hint">Vai para quem chama fora do horário</span>
+      <textarea id="f_aus" data-k="ausencia" placeholder="Ex.: Oi! Agora estamos fechados, mas sua mensagem chegou. Respondemos a partir das 9h."></textarea>
+    </label>
+    <label>Quando enviar a mensagem de ausência
+      <select id="f_ausq" data-k="ausencia_quando">
+        <option value="">Escolha uma opção</option>
+        <option>Fora do horário de atendimento</option>
+        <option>Sempre</option>
+        <option>Só nos dias que eu avisar</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<section id="rapidas">
+  <h2><b>4</b>Respostas rápidas</h2>
+  <p class="why">Aquelas perguntas que você responde todo dia. Com um atalho, a resposta inteira aparece em um toque.</p>
+  <p class="tip">Ideias: preço da entrega, formas de pagamento, como agendar, endereço, prazo, Pix.</p>
+  <div id="qrList"></div>
+  <button type="button" class="btn add" id="qrAdd">+ Adicionar resposta rápida</button>
+</section>
+
+<section id="catalogo">
+  <h2><b>5</b>Catálogo de produtos e serviços</h2>
+  <p class="why">Cada item vira um cartão com foto e preço dentro do seu WhatsApp. Coloque quantos quiser.</p>
+  <div id="prodList"></div>
+  <button type="button" class="btn add" id="prodAdd">+ Adicionar produto ou serviço</button>
+</section>
+
+<section id="fotos">
+  <h2><b>6</b>Fotos e logo</h2>
+  <p class="why">Envie as fotos dos produtos, do lugar e a sua logo. Em cada uma, conte o que é e o que você gostaria que a gente fizesse.</p>
+  <p class="tip">Exemplos de comentário: “melhore a luz desta foto”, “tire o fundo”, “use esta na capa do catálogo”.</p>
+  <div id="fotoList"></div>
+  <label class="btn add pick" id="fotoPick">+ Escolher fotos<input type="file" id="fotoIn" accept="image/*" multiple></label>
+  <p class="why" id="fotoMsg" aria-live="polite" style="margin:12px 0 0">Até 60 fotos, de até 20 MB cada.</p>
+</section>
+
+<section id="etiquetas">
+  <h2><b>7</b>Etiquetas para organizar as conversas</h2>
+  <p class="why">Servem para separar clientes por etapa. Marque as que fazem sentido e crie as suas.</p>
+  <div class="tags" id="tags"></div>
+  <label style="margin-top:14px">Outras etiquetas que você quer
+    <input type="text" id="f_tagx" data-k="etiquetas_extra" placeholder="Ex.: Cliente VIP, Retirada, Orçamento enviado">
+  </label>
+</section>
+
+<section id="link">
+  <h2><b>8</b>Link do seu WhatsApp</h2>
+  <p class="why">O link que você coloca no Instagram e no site. Quando a pessoa toca, a conversa já abre com uma mensagem pronta.</p>
+  <label>Mensagem que já vem escrita
+    <input type="text" id="f_link" data-k="link_msg" placeholder="Ex.: Olá! Vim pelo Instagram e quero fazer um pedido.">
+  </label>
+  <label style="margin-top:16px">Algo mais que a gente precisa saber?
+    <textarea id="f_obs" data-k="obs" placeholder="Ex.: Prefiro que o catálogo fique dividido entre pizzas salgadas e doces."></textarea>
+  </label>
+</section>
+
+<section id="enviar" class="send">
+  <h2><b>✓</b>Revisar e enviar</h2>
+  <p class="why">Pode enviar mesmo com partes em branco; depois a gente completa juntos.</p>
+  <ul class="missing" id="missing"></ul>
+  <div class="acts">
+    <a class="btn pri" id="sendWa" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+    <button type="button" class="btn sec" id="copyAll">Copiar respostas</button>
+  </div>
+  <p class="status" id="status" aria-live="polite">Suas respostas ficam salvas neste aparelho enquanto você preenche.</p>
+  <div class="after">Se a mensagem não abrir completa, toque em “Copiar respostas” e cole na conversa com a jr•mkt IA: <a href="https://wa.me/5541999173763" target="_blank" rel="noopener">(41) 99917-3763</a>.</div>
+</section>
+
+</div>
+</main>
+<footer>jr•mkt IA · Curitiba e região · <a href="https://jrmktia.com.br/">jrmktia.com.br</a><br>Seguimos todas as leis vigentes · <a href="../privacidade.html">Política de privacidade</a></footer>
+
+<script>
+{
+const WA = "5541999173763";
+const KEY = "jrmkt-ficha-wa-v1";
+const DIAS = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const TAGS = ["Novo cliente","Novo pedido","Pagamento pendente","Pago","Pedido finalizado","Agendado","Retornar contato","Pós-venda"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const blank = () => ({f:{}, dias:DIAS.map((d,i)=>({on:i<5, ab:"09:00", fe:"18:00"})), tags:[], fotos:[], qr:[{atalho:"",texto:""}], prod:[{nome:"",preco:"",desc:"",link:"",colecao:""}]});
+let S = blank();
+
+/* ---------- desenho das partes geradas ---------- */
+function drawDays(){
+  $("#days").innerHTML = DIAS.map((d,i)=>{const x=S.dias[i];return `<div class="day${x.on?"":" off"}">
+    <label class="chk"><input type="checkbox" id="d${i}_on" data-d="${i}" data-p="on" ${x.on?"checked":""}> ${d}</label>
+    <input type="time" id="d${i}_ab" data-d="${i}" data-p="ab" value="${esc(x.ab)}" aria-label="${d}: abre às" ${x.on?"":"disabled"}>
+    <input type="time" id="d${i}_fe" data-d="${i}" data-p="fe" value="${esc(x.fe)}" aria-label="${d}: fecha às" ${x.on?"":"disabled"}>
+  </div>`}).join("");
+}
+function drawTags(){
+  $("#tags").innerHTML = TAGS.map((t,i)=>`<label class="chk"><input type="checkbox" id="tag${i}" data-tag="${esc(t)}" ${S.tags.includes(t)?"checked":""}> ${t}</label>`).join("");
+}
+function drawQr(){
+  $("#qrList").innerHTML = S.qr.map((q,i)=>`<div class="item">
+    <h3>Resposta ${i+1}</h3>
+    ${S.qr.length>1?`<button type="button" class="rm" data-rm="qr" data-i="${i}">Remover</button>`:""}
+    <div class="grid">
+      <label>Atalho
+        <span class="hint">Uma palavra curta</span>
+        <input type="text" id="qr${i}_a" data-l="qr" data-i="${i}" data-p="atalho" value="${esc(q.atalho)}" placeholder="Ex.: pix">
+      </label>
+      <label class="full">Texto da resposta
+        <textarea id="qr${i}_t" data-l="qr" data-i="${i}" data-p="texto" placeholder="Ex.: Nossa chave Pix é o CNPJ 00.000.000/0001-00, em nome de Sua Empresa Ltda.">${esc(q.texto)}</textarea>
+      </label>
+    </div></div>`).join("");
+}
+function drawProd(){
+  $("#prodList").innerHTML = S.prod.map((p,i)=>`<div class="item">
+    <h3>Item ${i+1}</h3>
+    ${S.prod.length>1?`<button type="button" class="rm" data-rm="prod" data-i="${i}">Remover</button>`:""}
+    <div class="grid">
+      <label>Nome do produto ou serviço
+        <input type="text" id="p${i}_n" data-l="prod" data-i="${i}" data-p="nome" value="${esc(p.nome)}" placeholder="Ex.: Pizza Margherita grande">
+      </label>
+      <label>Preço
+        <span class="hint">Deixe em branco para “sob consulta”</span>
+        <input type="text" inputmode="decimal" id="p${i}_v" data-l="prod" data-i="${i}" data-p="preco" value="${esc(p.preco)}" placeholder="Ex.: 59,90">
+      </label>
+      <label class="full">Descrição
+        <textarea id="p${i}_d" data-l="prod" data-i="${i}" data-p="desc" placeholder="Ex.: Molho de tomate italiano, muçarela de búfala e manjericão fresco. Serve 3 pessoas.">${esc(p.desc)}</textarea>
+      </label>
+      <label>Grupo do catálogo (coleção)
+        <span class="hint">Para separar por tipo</span>
+        <input type="text" id="p${i}_c" data-l="prod" data-i="${i}" data-p="colecao" value="${esc(p.colecao)}" placeholder="Ex.: Pizzas salgadas">
+      </label>
+      <label>Link (opcional)
+        <span class="hint">Página do produto, se tiver</span>
+        <input type="url" id="p${i}_l" data-l="prod" data-i="${i}" data-p="link" value="${esc(p.link)}" placeholder="Ex.: https://suaempresa.com.br/margherita">
+      </label>
+    </div></div>`).join("");
+}
+function itens(sel){
+  const o=["Logo ou foto de perfil",...S.prod.map(p=>p.nome.trim()).filter(Boolean),"Fachada ou ambiente","Equipe","Outro"];
+  if(sel && !o.includes(sel)) o.unshift(sel);
+  return `<option value="">Escolha uma opção</option>`+[...new Set(o)].map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
+}
+function stFoto(x){
+  return x.ok?`<p class="st ok">✓ Enviada</p>`:x.erro?`<p class="st err">${esc(x.erro)} <button type="button" data-re="${x.id}">Tentar de novo</button></p>`:`<p class="st">Enviando…</p>`;
+}
+function drawFotos(){
+  $("#fotoList").innerHTML = S.fotos.map((x,i)=>`<div class="item foto" id="ft_${x.id}">
+    <button type="button" class="rm" data-rmf="${x.id}" aria-label="Remover foto ${i+1}">Remover</button>
+    <div><div class="img">${x.mini?`<img src="${x.mini}" alt="Foto ${i+1}">`:esc(x.nome)}</div><div class="sta">${stFoto(x)}</div></div>
+    <div>
+      <label style="padding-right:80px">O que aparece na foto ${i+1}?<select data-l="fotos" data-i="${i}" data-p="item">${itens(x.item)}</select></label>
+      <label>Comentário<textarea data-l="fotos" data-i="${i}" data-p="comentario" maxlength="2000" placeholder="Ex.: Melhore esta foto do produto, está escura.">${esc(x.comentario)}</textarea></label>
+    </div></div>`).join("");
+}
+function fillStatic(){
+  document.querySelectorAll("[data-k]").forEach(e=>{const v=S.f[e.dataset.k]; if(e.type==="checkbox") e.checked=!!v; else e.value=v??"";});
+  counts();
+}
+function drawAll(){ drawDays(); drawTags(); drawQr(); drawProd(); drawFotos(); fillStatic(); progress(); }
+
+/* ---------- progresso e pendências ---------- */
+const CHECKS = [
+  ["Nome da empresa","#negocio",()=>S.f.nome],
+  ["Número do WhatsApp","#negocio",()=>S.f.whatsapp],
+  ["Categoria","#negocio",()=>S.f.categoria],
+  ["Descrição","#negocio",()=>S.f.descricao],
+  ["Problemas a resolver","#negocio",()=>S.f.problemas],
+  ["Horário","#horario",()=>S.dias.some(d=>d.on)],
+  ["Boas-vindas","#mensagens",()=>S.f.saudacao],
+  ["Ausência","#mensagens",()=>S.f.ausencia],
+  ["Respostas rápidas","#rapidas",()=>S.qr.some(q=>q.atalho&&q.texto)],
+  ["Catálogo","#catalogo",()=>S.prod.some(p=>p.nome)],
+  ["Fotos","#fotos",()=>S.fotos.some(x=>x.ok)],
+  ["Etiquetas","#etiquetas",()=>S.tags.length||S.f.etiquetas_extra],
+  ["Link","#link",()=>S.f.link_msg]
+];
+function progress(){
+  const r = CHECKS.map(c=>!!String(c[2]()||"").trim() || c[2]()===true);
+  const pct = Math.round(r.filter(Boolean).length/CHECKS.length*100);
+  $("#pfill").style.width = pct+"%"; $("#pbar").setAttribute("aria-valuenow",pct);
+  $("#ptxt").textContent = pct+"% preenchido";
+  $("#missing").innerHTML = CHECKS.map((c,i)=>`<li><a href="${c[1]}" class="${r[i]?"ok":""}">${r[i]?"✓":"Falta"} · ${c[0]}</a></li>`).join("");
+  $("#sendWa").href = "https://wa.me/"+WA+"?text="+encodeURIComponent(paraWhats());
+}
+/* links muito longos falham em alguns celulares: com a ficha já salva no sistema, vai só o aviso com o código */
+function paraWhats(){
+  const t=resumo();
+  if(encodeURIComponent(t).length<=6000 || !salvo) return t;
+  return "*FICHA DO WHATSAPP BUSINESS*\n\nEmpresa: "+(S.f.nome||"não informada")+"\nResponsável: "+(S.f.responsavel||"não informado")+"\nJá preenchi a ficha completa no site. Código: "+docId.slice(0,8);
+}
+function counts(){
+  document.querySelectorAll(".count").forEach(c=>{const t=$("#"+c.dataset.for),m=+t.dataset.max,n=t.value.length;c.textContent=n+" de "+m+" caracteres";c.classList.toggle("over",n>m);});
+}
+
+/* ---------- texto que vai para o WhatsApp ---------- */
+function resumo(){
+  const f=S.f, L=[], add=(k,v)=>{if(v&&String(v).trim())L.push(k+": "+String(v).trim())};
+  L.push("*FICHA DO WHATSAPP BUSINESS*","");
+  L.push("*1. Negócio*");
+  add("Empresa",f.nome);add("Responsável",f.responsavel);add("WhatsApp",f.whatsapp);add("Categoria",f.categoria);
+  add("Descrição",f.descricao);add("Endereço",f.endereco);add("E-mail",f.email);add("Site",f.site);add("Instagram",f.instagram);add("Outro link",f.site2);add("Problemas a resolver",f.problemas);
+  L.push("","*2. Horário*");
+  S.dias.forEach((d,i)=>L.push(DIAS[i]+": "+(d.on?(d.ab||"?")+" às "+(d.fe||"?"):"fechado")));
+  add("Obs.",f.horario_obs);
+  if(f.saudacao||f.ausencia||f.ausencia_quando)L.push("","*3. Mensagens automáticas*");
+  add("Boas-vindas",f.saudacao);add("Ausência",f.ausencia);add("Enviar ausência",f.ausencia_quando);
+  const qr=S.qr.filter(q=>q.atalho||q.texto);
+  if(qr.length){L.push("","*4. Respostas rápidas*");qr.forEach(q=>L.push("/"+(q.atalho||"?")+" → "+(q.texto||"")));}
+  const pr=S.prod.filter(p=>p.nome||p.desc);
+  if(pr.length){L.push("","*5. Catálogo*");pr.forEach((p,i)=>{L.push((i+1)+") "+(p.nome||"Sem nome")+" | "+(p.preco?"R$ "+p.preco:"sob consulta"));if(p.colecao)L.push("   Grupo: "+p.colecao);if(p.desc)L.push("   "+p.desc);if(p.link)L.push("   "+p.link);});}
+  const ft=S.fotos.filter(x=>x.ok);
+  if(ft.length){L.push("","*6. Fotos* ("+ft.length+" enviadas pela ficha)");ft.forEach((x,i)=>{if(x.item||x.comentario)L.push((i+1)+") "+(x.item||"Foto")+(x.comentario?": "+x.comentario.trim():""));});}
+  const tg=S.tags.concat(f.etiquetas_extra?[f.etiquetas_extra]:[]);
+  if(tg.length){L.push("","*7. Etiquetas*",tg.join(", "));}
+  if(f.link_msg||f.obs){L.push("","*8. Link e observações*");add("Mensagem do link",f.link_msg);add("Obs.",f.obs);}
+  if(S.aceite)L.push("","Aceite da LGPD: Aceito, em "+new Date(S.aceite).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",dateStyle:"short",timeStyle:"short"}));
+  return L.join("\n");
+}
+
+/* ---------- salvar ---------- */
+const API="https://lpddrmhohllwnbcnzhrs.supabase.co/rest/v1/rpc/salvar_ficha_whatsapp";
+const PUB="sb_publishable_8HNGmOFmL2uZNOss04A2Hw_KllOY_qO"; /* chave pública: só grava, não lê */
+const LOCAL="Suas respostas ficam salvas neste aparelho enquanto você preenche.";
+let docId=null, tDb=null, salvo=false, existe=false, concluido=false, fila=Promise.resolve();
+const uuid=()=>crypto.randomUUID?.() ?? "10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+function setStatus(t){ $("#status").textContent=t; }
+function save(){
+  salvo=false;
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  progress();
+  clearTimeout(tDb); tDb=setTimeout(saveDb,1500);
+}
+/* uma gravação por vez, para a mais nova nunca ser trocada por uma antiga */
+function saveDb(){ clearTimeout(tDb); return fila=fila.then(gravar); }
+async function gravar(){
+  if(!S.aceite) return;
+  const dados=JSON.stringify(S), corpo=JSON.stringify({p_id:docId,p_dados:{...S,fotos:S.fotos.filter(x=>x.ok).map(({id,caminho,nome,item,comentario})=>({id,caminho,nome,item,comentario}))},p_texto:resumo(),p_concluido:concluido});
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",apikey:PUB},body:corpo,keepalive:new Blob([corpo]).size<60000});
+    if(!r.ok) throw new Error(r.status);
+    existe=true;
+    if(dados===JSON.stringify(S)){ salvo=true; progress(); }
+    setStatus("Respostas salvas e já disponíveis para a jr•mkt IA.");
+  }catch(e){ setStatus(LOCAL+" Para a gente receber, toque em “Enviar pelo WhatsApp”."); }
+}
+
+/* ---------- fotos ---------- */
+const STO="https://lpddrmhohllwnbcnzhrs.supabase.co/storage/v1/object/fichas-fotos/";
+const EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/heic":"heic","image/heif":"heif","image/avif":"avif"};
+const arquivos=new Map(); let filaFotos=Promise.resolve();
+const tipo=f=>f.type || ({heic:"image/heic",heif:"image/heif"})[f.name.split(".").pop().toLowerCase()] || "";
+async function miniatura(f){
+  try{ const b=await createImageBitmap(f), k=Math.min(1,240/Math.max(b.width,b.height)), c=document.createElement("canvas");
+    c.width=Math.max(1,b.width*k); c.height=Math.max(1,b.height*k); const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(b,0,0,c.width,c.height); b.close(); return c.toDataURL("image/jpeg",.7);
+  }catch(e){ return ""; }
+}
+function pintaFoto(x){ const e=document.querySelector("#ft_"+x.id+" .sta"); if(e) e.innerHTML=stFoto(x); }
+async function addFotos(lista){
+  const fora=[];
+  for(const f of lista){
+    if(!EXT[tipo(f)]){ fora.push(f.name+" não é uma foto aceita"); continue; }
+    if(f.size>20*1024*1024){ fora.push(f.name+" passa de 20 MB"); continue; }
+    if(S.fotos.length>=60){ fora.push("o limite é de 60 fotos"); break; }
+    const id=uuid(), x={id,caminho:docId+"/"+id+"."+EXT[tipo(f)],nome:f.name,item:"",comentario:"",mini:await miniatura(f),ok:false};
+    arquivos.set(id,f); S.fotos.push(x); mandaFoto(x);
+  }
+  $("#fotoMsg").textContent = fora.length ? "Não entrou: "+fora.join("; ")+"." : "Até 60 fotos, de até 20 MB cada.";
+  drawFotos(); save();
+}
+function mandaFoto(x){ x.erro=""; filaFotos=filaFotos.then(async()=>{
+  const f=arquivos.get(x.id); if(!f || !S.fotos.includes(x)) return;
+  try{
+    if(!existe) await saveDb(); if(!existe) throw 0; /* a ficha precisa existir no banco antes da foto */
+    const r=await fetch(STO+x.caminho,{method:"POST",headers:{apikey:PUB,"Content-Type":tipo(f),"x-upsert":"false"},body:f});
+    if(!r.ok && r.status!==409 && !/Duplicate/.test(await r.text())) throw 0;
+    x.ok=true; arquivos.delete(x.id);
+  }catch(e){ x.erro="Não foi enviada."; }
+  pintaFoto(x); save();
+}); }
+
+/* ---------- eventos ---------- */
+document.addEventListener("input", e=>{
+  const t=e.target, val=t.type==="checkbox"?t.checked:t.value;
+  if(t.dataset.k){ S.f[t.dataset.k]=val; if(t.dataset.max) counts(); }
+  else if(t.dataset.l){ const o=S[t.dataset.l][+t.dataset.i], antes=o[t.dataset.p]; o[t.dataset.p]=val;
+    if(t.dataset.l==="prod" && t.dataset.p==="nome"){ S.fotos.forEach(x=>{ if(antes.trim() && x.item===antes.trim()) x.item=val.trim(); }); drawFotos(); } }
+  else if(t.dataset.d!==undefined){ const d=S.dias[+t.dataset.d]; d[t.dataset.p]=val;
+    if(t.dataset.p==="on"){ const row=t.closest(".day"); row.classList.toggle("off",!val); row.querySelectorAll("input[type=time]").forEach(x=>x.disabled=!val); } }
+  else if(t.dataset.tag){ const g=t.dataset.tag; S.tags=S.tags.filter(x=>x!==g); if(val) S.tags.push(g); }
+  else return;
+  save();
+});
+document.addEventListener("change", e=>{ if(e.target.matches("select,input[type=checkbox],input[type=time]")) e.target.dispatchEvent(new Event("input",{bubbles:true})); });
+$("#fotoIn").addEventListener("change",e=>{ addFotos([...e.target.files]); e.target.value=""; });
+window.addEventListener("beforeunload",e=>{ if(S.fotos.some(x=>!x.ok&&!x.erro)) e.preventDefault(); });
+document.addEventListener("click", e=>{
+  const rf=e.target.closest("[data-rmf]"), re=e.target.closest("[data-re]");
+  if(rf){ S.fotos=S.fotos.filter(x=>x.id!==rf.dataset.rmf); arquivos.delete(rf.dataset.rmf); drawFotos(); save(); return; }
+  if(re){ const x=S.fotos.find(y=>y.id===re.dataset.re); mandaFoto(x); pintaFoto(x); return; }
+  const b=e.target.closest("[data-rm]"); if(!b) return;
+  S[b.dataset.rm].splice(+b.dataset.i,1); b.dataset.rm==="qr"?drawQr():drawProd(); save();
+});
+$("#qrAdd").addEventListener("click",()=>{ S.qr.push({atalho:"",texto:""}); drawQr(); save(); $("#qr"+(S.qr.length-1)+"_a").focus(); });
+$("#prodAdd").addEventListener("click",()=>{ S.prod.push({nome:"",preco:"",desc:"",link:"",colecao:""}); drawProd(); save(); $("#p"+(S.prod.length-1)+"_n").focus(); });
+$("#copyAll").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(resumo()); setStatus("Respostas copiadas. Agora é só colar na conversa do WhatsApp."); }
+  catch(e){ setStatus("Não deu para copiar automaticamente neste aparelho. Use o botão “Enviar pelo WhatsApp”."); }
+});
+$("#sendWa").addEventListener("click",()=>{ concluido=true; saveDb(); });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden && S.aceite && !salvo) saveDb(); });
+$("#lgread").addEventListener("click",()=>{ $("#lgmore").hidden=!$("#lgmore").hidden; });
+$("#lgok").addEventListener("click",()=>{ S.aceite=new Date().toISOString(); abrir(); save(); $("#f_nome").focus({preventScroll:true}); });
+function abrir(){ $("#gate").hidden=!!S.aceite; $("#ficha").hidden=$("#bar").hidden=!S.aceite; }
+
+/* ---------- início ---------- */
+try{ const v=JSON.parse(localStorage.getItem(KEY)||"null"); if(v && v.f) S=Object.assign(blank(),v); S.fotos=S.fotos.filter(x=>x.ok); }catch(e){}
+try{ docId=localStorage.getItem(KEY+"-uuid"); if(!docId){ docId=uuid(); localStorage.setItem(KEY+"-uuid",docId); } }catch(e){ docId=docId||uuid(); }
+drawAll(); abrir();
+}
+</script>
+</body>
+</html>
