@@ -192,7 +192,7 @@ function arte(p, a) {
 function registro(p, a, { linhas, publicacao }) {
   const data = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium' }), itens = [];
   linhas.forEach((l, i) => {
-    const antes = linhas[i - 1], quem = l.autor || 'Cliente (nome não pedido na época)';
+    const antes = linhas[i - 1], quem = l.autor || (l.status === 'pendente' ? 'jr•mkt IA' : 'Cliente (nome não pedido na época)');
     let feito = l.status === 'ok' ? 'aprovou a arte' : l.status === 'refazer' ? 'pediu para refazer a arte' : !antes ? 'enviou a arte' : l.versao > antes.versao ? 'enviou a arte refeita' : 'atualizou o envio';
     const bloco = [`${data(l.quando)}: ${quem} ${feito} (versão ${l.versao})`];
     if (l.comentario) bloco.push('Pedido: ' + l.comentario);
