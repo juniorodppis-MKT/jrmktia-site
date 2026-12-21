@@ -134,7 +134,7 @@ function desenhar(sec, a, i, modo) {
     fig = el('figure', { className: 'arte' });
     let m;
     if (!a.url) m = el('div', { className: 'sem', textContent: 'A arte não carregou. Recarregue a página.' });
-    else if (a.tipo === 'video') { m = el('video', { src: a.url, controls: true, loop: true, muted: true, playsInline: true, preload: 'metadata' }); m.setAttribute('aria-label', a.titulo || 'Arte ' + (i + 1)); }
+    else if (a.tipo === 'video') { m = el('video', { src: a.url, controls: true, loop: true, muted: true, autoplay: !matchMedia('(prefers-reduced-motion:reduce)').matches, playsInline: true, preload: 'metadata' }); m.setAttribute('aria-label', a.titulo || 'Arte ' + (i + 1)); }
     else m = el('img', { src: a.url, alt: a.titulo || 'Arte ' + (i + 1), loading: i > 1 ? 'lazy' : 'eager' });
     fig.append(m);
   }
