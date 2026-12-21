@@ -48,6 +48,9 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}
 .amostra{padding:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700;font-size:20px}
 .amostra img{max-height:46px;max-width:180px;display:block}
 .amostra b{font:600 15px Inter,sans-serif;padding:9px 16px;border-radius:6px}
+label.liga{display:flex;gap:10px;align-items:center;min-height:44px}label.liga input{width:22px;min-height:22px;flex:none}
+.pub{margin:4px 0;font-size:15px}.pub.falha{color:#b91c1c}
+.reg{margin:6px 0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:15px}.reg p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}.reg div{padding:8px 0}
 textarea{min-height:120px;resize:vertical}
 .caixa{background:#f3f6fa;padding:16px;margin-top:12px}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -84,7 +87,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...f) => { const e = Object.assign(document.createElement(tag), props); e.append(...f); return e; };
 const loja = { ler() { try { return localStorage.getItem('jr-painel') || ''; } catch { return ''; } }, gravar(v) { try { v ? localStorage.setItem('jr-painel', v) : localStorage.removeItem('jr-painel'); } catch {} } };
 // O primeiro acesso pode vir com a chave no link; ela sai do endereço em seguida.
-let marcas = [], fontes = [];
+let marcas = [], fontes = [], destinos = [];
 let chave = location.hash.slice(1) || loja.ler(), arquivados = false, ultimo = '';
 if (location.hash) history.replaceState(null, '', location.pathname);
 
@@ -114,7 +117,7 @@ $('#fChave').addEventListener('submit', ev => { ev.preventDefault(); chave = $('
 
 async function atualizar(forcar) {
   const r = await api('painel_listar', { arquivados }), { pacotes } = r;
-  ({ marcas, fontes } = r);
+  ({ marcas, fontes, destinos } = r);
   // Os links das imagens mudam a cada consulta; só redesenha quando o conteúdo muda.
   const marca = JSON.stringify(pacotes, (k, v) => k === 'url' || k === 'logo' ? undefined : v);
   if (!forcar && marca === ultimo) return;
@@ -127,18 +130,20 @@ function desenhar(ps) {
   document.title = (n('refazer') && !arquivados ? `(${n('refazer')}) ` : '') + 'Painel de artes · jr•mkt IA';
   $('#lista').replaceChildren(...(ps.length ? ps.map(pacote) : [el('p', { className: 'vazio', textContent: arquivados ? 'Nenhum pacote arquivado.' : 'Crie um pacote com o nome do cliente e suba as artes dele.' })]));
 }
+const marcaDe = p => marcas.find(m => m.id === p.marca_id);
 function pacote(p) {
   const sec = el('section', { className: 'pacote' });
   const feitas = p.artes.filter(a => a.status !== 'pendente').length;
-  const msg = `Olá! As artes de ${p.titulo} estão prontas para você aprovar. Dá para mudar o texto ali mesmo e responder OK ou Refazer:\n${linkDe(p)}`;
+  const msg = `Olá! As artes de ${p.titulo} estão prontas para você aprovar. Dá para mudar o texto ali mesmo e responder OK ou Refazer.${marcaDe(p).publicar_auto ? ' Com o seu OK, a arte já é publicada nas suas redes.' : ''}\n${linkDe(p)}`;
   const zap = el('a', { className: 'btn', target: '_blank', rel: 'noopener', href: `https://wa.me/${p.whatsapp || ''}?text=${encodeURIComponent(msg)}`, textContent: 'Enviar no WhatsApp' });
   sec.append(el('div', { className: 'topo' },
-    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` })),
+    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` }), el('p', { className: 'meta', textContent: marcaDe(p).publicar_auto ? 'O OK do cliente publica direto nas redes dele' : 'Publicação automática desligada. Ligue em "Marca e redes do cliente"' })),
     el('div', { className: 'linha' }, ...(arquivados ? [] : [botao('Copiar link', 'btn', () => copiar(linkDe(p), 'Link copiado')), zap]))));
   const area = el('div');
   sec.append(el('div', { className: 'artes' }, ...p.artes.map(a => arte(p, a))), area, el('div', { className: 'linha' },
     ...(arquivados ? [] : [botao('Adicionar artes', 'btn go', () => formArte(area, p))]),
-    ...(arquivados ? [] : [botao('Marca do cliente', 'link', () => formMarca(area, p))]),
+    ...(arquivados ? [] : [botao('Marca e redes do cliente', 'link', () => formMarca(area, p))]),
+    ...(marcaDe(p).pasta ? [el('a', { className: 'link', target: '_blank', rel: 'noopener', href: 'https://drive.google.com/drive/folders/' + marcaDe(p).pasta, textContent: 'Pasta no Drive' })] : []),
     botao(arquivados ? 'Reativar pacote' : 'Arquivar pacote', 'link', b => agir(b, 'painel_arquivar', { pacote_id: p.id, arquivado: !arquivados }, arquivados ? 'Pacote reativado' : 'Pacote arquivado. O link do cliente foi desligado.'))));
   return sec;
 }
@@ -155,13 +160,48 @@ function arte(p, a) {
   if (a.comentario) d.append(el('p', { className: 'pedido', textContent: a.comentario }));
   const det = el('details', { open: mudou }, el('summary', { textContent: mudou ? 'Texto alterado pelo cliente' : 'Texto do post' }), el('pre', { textContent: a.texto || 'Sem texto' }));
   if (mudou) det.append(el('details', {}, el('summary', { textContent: 'Texto original' }), el('pre', { textContent: a.texto_original || 'Sem texto' })));
+  if (a.respondido_por) d.append(el('p', { className: 'meta', textContent: 'Respondido por ' + a.respondido_por }));
+  const pub = a.publicacao;
+  if (pub) {
+    const falha = Object.entries(pub.redes || {}).filter(([, v]) => !v.ok).map(([k, v]) => (k === 'geral' ? '' : k + ': ') + v.erro).join(' ');
+    const x = el('p', { className: 'pub' + (pub.status === 'erro' ? ' falha' : ''), textContent: { na_fila: new Date(pub.quando) > Date.now() ? 'Vai ao ar em ' + quando(pub.quando) : 'Na fila, sai em instantes', executando: 'Publicando…', concluido: 'Publicada em ' + quando(pub.quando), erro: 'Não publicou. ' + falha }[pub.status] + ' ' });
+    for (const [rede, v] of Object.entries(pub.redes || {})) if (v.ok) x.append(v.link ? el('a', { className: 'link', href: v.link, target: '_blank', rel: 'noopener', textContent: rede === 'facebook' ? 'Facebook' : 'Instagram' }) : el('span', { textContent: rede === 'facebook' ? 'Facebook' : 'Instagram' }), ' ');
+    d.append(x);
+    if (pub.status === 'erro') d.append(botao('Tentar publicar de novo', 'btn', b => agir(b, 'painel_repetir', { arte_id: a.id }, 'Voltou para a fila')));
+  }
+  if (marcaDe(p).publicar_auto && (!pub || pub.status === 'na_fila') && !arquivados) {
+    const local = a.publicar_em ? new Date(new Date(a.publicar_em) - new Date(a.publicar_em).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+    const data = el('input', { type: 'datetime-local', value: local });
+    const f = el('form', { className: 'caixa' }, el('label', {}, 'Data e hora da publicação', data), el('div', { className: 'linha' }, el('button', { className: 'btn', textContent: 'Salvar data' })));
+    f.addEventListener('submit', ev => { ev.preventDefault(); agir($('button', f), 'painel_data', { arte_id: a.id, publicar_em: data.value ? new Date(data.value).toISOString() : null }, data.value ? 'Data salva' : 'Sem data: publica assim que o cliente aprovar'); });
+    d.append(el('details', {}, el('summary', { textContent: a.publicar_em ? 'Data marcada: ' + quando(a.publicar_em) : 'Publica assim que aprovar. Marcar data' }), f));
+  }
+  const reg = el('details', {}, el('summary', { textContent: 'Registro da aprovação' }));
+  reg.addEventListener('toggle', async () => {
+    if (!reg.open || reg.children.length > 1) return;
+    try { reg.append(registro(p, a, await api('painel_registro', { arte_id: a.id }))); } catch (e) { toast(e.message); reg.open = false; }
+  });
   const area = el('div');
-  d.append(det, el('div', { className: 'linha' },
+  d.append(det, reg, el('div', { className: 'linha' },
     botao('Copiar texto', 'link', () => copiar(a.texto, 'Texto copiado')),
     ...(a.url ? [el('a', { className: 'link', href: a.url, target: '_blank', rel: 'noopener', textContent: 'Abrir arte' })] : []),
-    botao('Enviar nova versão', 'link', () => formArte(area, p, a)),
+    ...(!pub || pub.status === 'na_fila' ? [botao('Enviar nova versão', 'link', () => formArte(area, p, a))] : []),
     botao('Remover', 'link sai', b => { if (b.dataset.certo) return agir(b, 'painel_remover', { arte_id: a.id }, 'Arte removida'); b.dataset.certo = 1; b.textContent = 'Toque de novo para remover'; })), area);
   return el('div', { className: 'arte' }, el('div', {}, midia(a)), d);
+}
+function registro(p, a, { linhas, publicacao }) {
+  const data = d => new Date(d).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium' }), itens = [];
+  linhas.forEach((l, i) => {
+    const antes = linhas[i - 1], quem = l.autor || 'Cliente (nome não pedido na época)';
+    let feito = l.status === 'ok' ? 'aprovou a arte' : l.status === 'refazer' ? 'pediu para refazer a arte' : !antes ? 'enviou a arte' : l.versao > antes.versao ? 'enviou a arte refeita' : 'atualizou o envio';
+    const bloco = [`${data(l.quando)}: ${quem} ${feito} (versão ${l.versao})`];
+    if (l.comentario) bloco.push('Pedido: ' + l.comentario);
+    if (antes && antes.texto !== l.texto) bloco.push('Texto antes: ' + (antes.texto || 'vazio'), 'Texto depois: ' + (l.texto || 'vazio'));
+    itens.push(bloco);
+  });
+  if (publicacao?.status === 'concluido') itens.push([`${data(publicacao.quando)}: arte publicada (${Object.keys(publicacao.redes).map(r => r === 'facebook' ? 'Facebook' : 'Instagram').join(' e ')})`]);
+  const texto = `Registro de aprovação, ${p.cliente}\n${a.titulo || 'Arte'} (${p.titulo})\n\n` + itens.map(b => b.join('\n')).join('\n\n');
+  return el('div', { className: 'reg' }, ...itens.map(b => el('div', {}, ...b.map((t, i) => el('p', { textContent: t, style: i ? '' : 'font-weight:600' })))), botao('Copiar registro', 'link', () => copiar(texto, 'Registro copiado')));
 }
 async function subir(destino, f) {
   if (f.size > 50 * 1024 * 1024) throw new Error(`${f.name} passa de 50 MB.`);
@@ -176,6 +216,8 @@ function formMarca(area, p) {
   const cor = c => el('input', { type: 'color', value: m[c] });
   const topo = cor('topo'), fundo = cor('fundo'), destaque = cor('destaque');
   const fonte = el('select', {}, ...fontes.map(f => el('option', { value: f, textContent: f, selected: f === m.fonte })));
+  const rede = r => el('select', {}, el('option', { value: '', textContent: 'Nenhum' }), ...destinos.filter(d => d.rede === r).map(d => el('option', { value: d.id, textContent: d.nome, selected: d.id === m[r] })));
+  const fb = rede('facebook'), ig = rede('instagram'), auto = el('input', { type: 'checkbox', checked: m.publicar_auto });
   const logo = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
   const am = el('div', { className: 'amostra' }), erro = el('p', { className: 'erro', hidden: true }), salvar = el('button', { className: 'btn go', textContent: 'Salvar marca' });
   erro.setAttribute('role', 'alert');
@@ -192,12 +234,14 @@ function formMarca(area, p) {
   const f = el('form', { className: 'caixa' }, am,
     el('label', {}, 'Logo, de preferência PNG sem fundo' + (m.logo ? ' (deixe vazio para manter a atual)' : ''), logo),
     el('div', { className: 'cores' }, el('label', {}, 'Topo', topo), el('label', {}, 'Fundo', fundo), el('label', {}, 'Botões', destaque)),
-    el('label', {}, 'Letra dos títulos', fonte), erro, el('div', { className: 'linha' }, salvar, botao('Cancelar', 'link', () => area.replaceChildren())));
+    el('label', {}, 'Letra dos títulos', fonte),
+    el('div', { className: 'dois' }, el('label', {}, 'Facebook do cliente', fb), el('label', {}, 'Instagram do cliente', ig)),
+    el('label', { className: 'liga' }, auto, 'Publicar direto quando o cliente der OK'), erro, el('div', { className: 'linha' }, salvar, botao('Cancelar', 'link', () => area.replaceChildren())));
   f.addEventListener('submit', async ev => {
     ev.preventDefault(); erro.hidden = true; salvar.disabled = true;
     try {
       const novo = logo.files[0] ? await subir({ marca_id: m.id }, logo.files[0]) : undefined;
-      await api('painel_marca', { marca_id: m.id, topo: topo.value, fundo: fundo.value, destaque: destaque.value, fonte: fonte.value, logo: novo });
+      await api('painel_marca', { marca_id: m.id, topo: topo.value, fundo: fundo.value, destaque: destaque.value, fonte: fonte.value, logo: novo, facebook: fb.value, instagram: ig.value, publicar_auto: auto.checked });
       await atualizar(true); toast(`Marca de ${m.cliente} salva`);
     } catch (e) { erro.textContent = e.message; erro.hidden = false; salvar.disabled = false; }
   });
@@ -205,7 +249,7 @@ function formMarca(area, p) {
 }
 function formArte(area, p, a) {
   if (area.firstChild) return area.replaceChildren();
-  const arq = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm', multiple: !a, required: !a });
+  const arq = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm', multiple: !a, required: !a || !!a.respondido_por });
   const itens = el('div', { style: 'display:grid;gap:14px' }), erro = el('p', { className: 'erro', hidden: true });
   erro.setAttribute('role', 'alert');
   const env = el('button', { className: 'btn go', textContent: a ? 'Enviar nova versão' : 'Adicionar ao pacote' });
@@ -213,11 +257,11 @@ function formArte(area, p, a) {
   const campo = f => {
     const t = el('input', { maxLength: 160, value: a ? a.titulo : f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') });
     const x = el('textarea', { maxLength: 5000, value: a ? a.texto : '' });
-    return { f, t, x, no: el('div', { style: 'display:grid;gap:10px' }, ...(a ? [] : [el('label', {}, `Nome da arte (${f.name})`, t)]), el('label', {}, 'Texto do post', x)) };
+    return { f, t, x, no: el('div', { style: 'display:grid;gap:10px' }, ...(a ? [] : [el('label', {}, `Nome da arte (${f.name})`, t)]), a?.respondido_por ? el('p', { className: 'meta', textContent: 'O texto que o cliente deixou continua valendo. Só ele altera.' }) : el('label', {}, 'Texto do post', x)) };
   };
   const montar = () => { campos = a ? [campo(arq.files[0])] : [...arq.files].map(campo); itens.replaceChildren(...campos.map(c => c.no)); };
   if (a) montar(); else arq.addEventListener('change', montar);
-  const f = el('form', { className: 'caixa' }, el('label', {}, a ? 'Arte nova (deixe vazio para mudar só o texto)' : 'Imagens ou vídeos, até 50 MB cada', arq), itens, erro, el('div', { className: 'linha' }, env, botao('Cancelar', 'link', () => area.replaceChildren())));
+  const f = el('form', { className: 'caixa' }, el('label', {}, a?.respondido_por ? 'Arte refeita' : a ? 'Arte nova (deixe vazio para mudar só o texto)' : 'Imagens ou vídeos, até 50 MB cada', arq), itens, erro, el('div', { className: 'linha' }, env, botao('Cancelar', 'link', () => area.replaceChildren())));
   f.addEventListener('submit', async ev => {
     ev.preventDefault(); erro.hidden = true; env.disabled = true; const rot = env.textContent;
     try {
