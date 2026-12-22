@@ -162,7 +162,7 @@ label.check{flex-direction:row;align-items:flex-start;gap:10px;font-weight:500;m
   <p class="status" id="status">Carregando seus dados…</p>
   <div id="view"></div>
 </main>
-<footer>Sistema de agenda e clientes · <a href="https://wa.me/5541999173763" target="_blank" rel="noopener">suporte jr•mkt IA</a> · <a href="https://jrmkt-ia.lovable.app/" target="_blank" rel="noopener">conheça a jr•mkt IA</a></footer>
+<footer>Sistema de agenda e clientes · <a href="https://wa.me/5541999173763?text=Oi!%20Vim%20pelo%20site%20da%20jr%E2%80%A2mkt%20IA." target="_blank" rel="noopener">suporte jr•mkt IA</a> · <a href="https://jrmkt-ia.lovable.app/" target="_blank" rel="noopener">conheça a jr•mkt IA</a></footer>
 <dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="btn sm" id="dlgX">Fechar</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></dialog>
 <div id="toast" role="status"></div>
 <script src="demo-dados.js"></script>
@@ -359,7 +359,7 @@ V.whatsapp=()=>{const c=cfg(),com=S.clientes.filter(k=>digits(k.whatsapp).length
  ${MSGS.map(([k,n])=>`<label style="margin-top:10px">${esc(n)}<textarea data-m="${k}">${esc(c[k])}</textarea></label>`).join('')}
  <div id="mxBox">${mx.map((x,i)=>`<div class="mx" style="margin-top:14px;display:grid;gap:6px"><div class="toolbar" style="margin:0"><input value="${esc(x.nome)}" placeholder="Nome do modelo" aria-label="Nome do modelo"><button class="btn sm danger" data-a="rmMx" data-i="${i}">Tirar</button></div><textarea aria-label="Texto do modelo">${esc(x.texto)}</textarea></div>`).join('')}</div>
  <div class="acts" style="margin-top:12px"><button class="btn" data-a="addMx">+ Novo modelo</button><button class="btn go" data-a="saveMsgs">Salvar modelos</button></div></section>
- <section class="box"><h2>Atendimento automático</h2><p style="margin-top:0">Esta aba prepara as mensagens e abre o WhatsApp para você enviar. Um robô que responde sozinho, 24 horas, precisa da API oficial do WhatsApp Business ligada ao seu número.</p><p class="note">Quer ligar o atendimento automático? Fale com a jr•mkt IA.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5541999173763">Falar com a jr•mkt IA</a></section></div>`};
+ <section class="box"><h2>Atendimento automático</h2><p style="margin-top:0">Esta aba prepara as mensagens e abre o WhatsApp para você enviar. Um robô que responde sozinho, 24 horas, precisa da API oficial do WhatsApp Business ligada ao seu número.</p><p class="note">Quer ligar o atendimento automático? Fale com a jr•mkt IA.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/5541999173763?text=Oi!%20Vim%20pelo%20site%20da%20jr%E2%80%A2mkt%20IA.">Falar com a jr•mkt IA</a></section></div>`};
 
 /* ---------- Posts ---------- */
 const sigTxt=()=>{const c=cfg();if(c.assinatura)return c.assinatura;const d=digits(c.whatsapp);return d.length>=10?'Fale com a gente no WhatsApp: https://wa.me/'+(d.length<=11?'55'+d:d):''};
