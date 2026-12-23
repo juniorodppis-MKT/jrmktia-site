@@ -48,7 +48,6 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}
 .amostra{padding:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700;font-size:20px}
 .amostra img{max-height:46px;max-width:180px;display:block}
 .amostra b{font:600 15px Inter,sans-serif;padding:9px 16px;border-radius:6px}
-label.liga{display:flex;gap:10px;align-items:center;min-height:44px}label.liga input{width:22px;min-height:22px;flex:none}
 .meta.falha{color:#b91c1c;font-weight:600}
 .pub{margin:4px 0;font-size:15px}.pub.falha{color:#b91c1c}
 .reg{margin:6px 0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:15px}.reg p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}.reg div{padding:8px 0}
@@ -140,7 +139,7 @@ function pacote(p) {
   const z = zaps[p.id], falhou = !p.whatsapp || z?.status === 'erro', esperando = p.artes.some(a => a.status === 'pendente' && a.texto);
   const sit = !p.whatsapp ? 'Falta o WhatsApp do cliente. Sem ele, o link não vai sozinho.' : !z ? 'O link ainda não foi enviado pelo WhatsApp' : z.status === 'enviado' ? 'Link enviado pelo WhatsApp em ' + quando(z.enviado_em) : z.status === 'aguardando_aceite' ? 'WhatsApp: esperando o "sim" do cliente para mandar o link' : z.status === 'erro' ? 'O WhatsApp não saiu: ' + (z.motivo || 'sem detalhe') : z.status === 'cancelado' ? 'Nada para enviar pelo WhatsApp' : 'WhatsApp na fila' + (z.motivo ? ': ' + z.motivo : ', sai em instantes');
   sec.append(el('div', { className: 'topo' },
-    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` }), el('p', { className: 'meta', textContent: marcaDe(p).publicar_auto ? 'O OK do cliente publica direto nas redes dele' : 'Publicação automática desligada. Ligue em "Marca e redes do cliente"' }), ...(arquivados ? [] : [el('p', { className: 'meta' + (falhou ? ' falha' : ''), textContent: sit })])),
+    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` }), el('p', { className: 'meta' + (marcaDe(p).publicar_auto ? '' : ' falha'), textContent: marcaDe(p).publicar_auto ? 'O OK do cliente publica direto nas redes dele' : 'Faltam as redes do cliente. Escolha em "Marca e redes do cliente" para o OK publicar.' }), ...(arquivados ? [] : [el('p', { className: 'meta' + (falhou ? ' falha' : ''), textContent: sit })])),
     el('div', { className: 'linha' }, ...(arquivados ? [] : [botao('Copiar link', 'btn', () => copiar(linkDe(p), 'Link copiado')), zap]))));
   const area = el('div');
   sec.append(el('div', { className: 'artes' }, ...p.artes.map(a => arte(p, a))), area, el('div', { className: 'linha' },
@@ -234,7 +233,7 @@ function formMarca(area, p) {
   const topo = cor('topo'), fundo = cor('fundo'), destaque = cor('destaque');
   const fonte = el('select', {}, ...fontes.map(f => el('option', { value: f, textContent: f, selected: f === m.fonte })));
   const rede = r => el('select', {}, el('option', { value: '', textContent: 'Nenhum' }), ...destinos.filter(d => d.rede === r).map(d => el('option', { value: d.id, textContent: d.nome, selected: d.id === m[r] })));
-  const fb = rede('facebook'), ig = rede('instagram'), auto = el('input', { type: 'checkbox', checked: m.publicar_auto });
+  const fb = rede('facebook'), ig = rede('instagram');
   const logo = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp' });
   const am = el('div', { className: 'amostra' }), erro = el('p', { className: 'erro', hidden: true }), salvar = el('button', { className: 'btn go', textContent: 'Salvar marca' });
   erro.setAttribute('role', 'alert');
@@ -253,12 +252,12 @@ function formMarca(area, p) {
     el('div', { className: 'cores' }, el('label', {}, 'Topo', topo), el('label', {}, 'Fundo', fundo), el('label', {}, 'Botões', destaque)),
     el('label', {}, 'Letra dos títulos', fonte),
     el('div', { className: 'dois' }, el('label', {}, 'Facebook do cliente', fb), el('label', {}, 'Instagram do cliente', ig)),
-    el('label', { className: 'liga' }, auto, 'Publicar direto quando o cliente der OK'), erro, el('div', { className: 'linha' }, salvar, botao('Cancelar', 'link', () => area.replaceChildren())));
+    el('p', { className: 'meta', textContent: 'Com o OK do cliente, a arte sai direto nas redes escolhidas. Sem rede escolhida, nada é publicado.' }), erro, el('div', { className: 'linha' }, salvar, botao('Cancelar', 'link', () => area.replaceChildren())));
   f.addEventListener('submit', async ev => {
     ev.preventDefault(); erro.hidden = true; salvar.disabled = true;
     try {
       const novo = logo.files[0] ? await subir({ marca_id: m.id }, logo.files[0]) : undefined;
-      await api('painel_marca', { marca_id: m.id, topo: topo.value, fundo: fundo.value, destaque: destaque.value, fonte: fonte.value, logo: novo, facebook: fb.value, instagram: ig.value, publicar_auto: auto.checked });
+      await api('painel_marca', { marca_id: m.id, topo: topo.value, fundo: fundo.value, destaque: destaque.value, fonte: fonte.value, logo: novo, facebook: fb.value, instagram: ig.value });
       await atualizar(true); toast(`Marca de ${m.cliente} salva`);
     } catch (e) { erro.textContent = e.message; erro.hidden = false; salvar.disabled = false; }
   });
