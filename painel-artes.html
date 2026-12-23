@@ -49,6 +49,7 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}
 .amostra img{max-height:46px;max-width:180px;display:block}
 .amostra b{font:600 15px Inter,sans-serif;padding:9px 16px;border-radius:6px}
 label.liga{display:flex;gap:10px;align-items:center;min-height:44px}label.liga input{width:22px;min-height:22px;flex:none}
+.meta.falha{color:#b91c1c;font-weight:600}
 .pub{margin:4px 0;font-size:15px}.pub.falha{color:#b91c1c}
 .reg{margin:6px 0;padding:0 0 0 14px;border-left:2px solid var(--line);font-size:15px}.reg p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}.reg div{padding:8px 0}
 textarea{min-height:120px;resize:vertical}
@@ -73,7 +74,7 @@ textarea{min-height:120px;resize:vertical}
     <div class="linha"><button class="btn go" id="novo" type="button">Novo pacote</button><button class="link" id="verArq" type="button">Ver arquivados</button></div>
     <form id="fNovo" class="caixa" hidden>
       <div class="dois"><label>Cliente<input name="cliente" maxlength="120" required list="clientes" autocomplete="off"><datalist id="clientes"></datalist></label><label>Nome do pacote<input name="titulo" maxlength="160" required placeholder="Ex.: Posts de janeiro"></label></div>
-      <label>WhatsApp do cliente, com DDD (opcional)<input name="whatsapp" inputmode="tel" maxlength="30"></label>
+      <label>WhatsApp do cliente, com DDD<input name="whatsapp" inputmode="tel" maxlength="30" required></label>
       <p class="erro" role="alert" hidden></p>
       <div class="linha"><button class="btn go">Criar pacote</button><button class="link" type="button" id="cancNovo">Cancelar</button></div>
     </form>
@@ -82,18 +83,18 @@ textarea{min-height:120px;resize:vertical}
 </main>
 <div id="toast" role="status" hidden></div>
 <script>
-const API = 'https://lpddrmhohllwnbcnzhrs.supabase.co/functions/v1/aprovar-artes';
+const API = 'https://lpddrmhohllwnbcnzhrs.supabase.co/functions/v1/aprovar-artes', API_ZAP = API.replace('aprovar-artes', 'artes-painel-whatsapp');
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...f) => { const e = Object.assign(document.createElement(tag), props); e.append(...f); return e; };
 const loja = { ler() { try { return localStorage.getItem('jr-painel') || ''; } catch { return ''; } }, gravar(v) { try { v ? localStorage.setItem('jr-painel', v) : localStorage.removeItem('jr-painel'); } catch {} } };
 // O primeiro acesso pode vir com a chave no link; ela sai do endereço em seguida.
-let marcas = [], fontes = [], destinos = [];
+let marcas = [], fontes = [], destinos = [], zaps = {}, pacotesVistos = [];
 let chave = location.hash.slice(1) || loja.ler(), arquivados = false, ultimo = '';
 if (location.hash) history.replaceState(null, '', location.pathname);
 
-async function api(acao, corpo) {
+async function api(acao, corpo, url = API) {
   let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-chave': chave }, body: JSON.stringify({ acao, ...corpo }) }); }
+  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-chave': chave }, body: JSON.stringify({ acao, ...corpo }) }); }
   catch { throw new Error('Sem conexão. Confira a internet e tente de novo.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.erro || 'Não foi possível concluir agora.'), { status: r.status });
@@ -116,10 +117,10 @@ async function entrar() {
 $('#fChave').addEventListener('submit', ev => { ev.preventDefault(); chave = $('#chave').value.trim(); $('#eChave').hidden = true; entrar(); });
 
 async function atualizar(forcar) {
-  const r = await api('painel_listar', { arquivados }), { pacotes } = r;
-  ({ marcas, fontes, destinos } = r);
+  const [r, z] = await Promise.all([api('painel_listar', { arquivados }), api('situacao', {}, API_ZAP).catch(() => ({ situacao: zaps }))]), { pacotes } = r;
+  ({ marcas, fontes, destinos } = r); zaps = z.situacao; if (!arquivados) pacotesVistos = pacotes;
   // Os links das imagens mudam a cada consulta; só redesenha quando o conteúdo muda.
-  const marca = JSON.stringify(pacotes, (k, v) => k === 'url' || k === 'logo' ? undefined : v);
+  const marca = JSON.stringify([pacotes, zaps], (k, v) => k === 'url' || k === 'logo' ? undefined : v);
   if (!forcar && marca === ultimo) return;
   ultimo = marca; desenhar(pacotes);
   $('#clientes').replaceChildren(...marcas.map(m => el('option', { value: m.cliente })));
@@ -135,14 +136,17 @@ function pacote(p) {
   const sec = el('section', { className: 'pacote' });
   const feitas = p.artes.filter(a => a.status !== 'pendente').length;
   const msg = `Olá! As artes de ${p.titulo} estão prontas para você aprovar. O texto já vai pronto: só mude se quiser corrigir alguma coisa. Depois responda OK ou Refazer.${marcaDe(p).publicar_auto ? ' Com o seu OK, a arte já é publicada nas suas redes.' : ''}\n${linkDe(p)}`;
-  const zap = el('a', { className: 'btn', target: '_blank', rel: 'noopener', href: `https://wa.me/${p.whatsapp || ''}?text=${encodeURIComponent(msg)}`, textContent: 'Enviar no WhatsApp' });
+  const zap = el('a', { className: 'btn', target: '_blank', rel: 'noopener', href: `https://wa.me/${p.whatsapp || ''}?text=${encodeURIComponent(msg)}`, textContent: 'Enviar eu mesmo' });
+  const z = zaps[p.id], falhou = !p.whatsapp || z?.status === 'erro', esperando = p.artes.some(a => a.status === 'pendente' && a.texto);
+  const sit = !p.whatsapp ? 'Falta o WhatsApp do cliente. Sem ele, o link não vai sozinho.' : !z ? 'O link ainda não foi enviado pelo WhatsApp' : z.status === 'enviado' ? 'Link enviado pelo WhatsApp em ' + quando(z.enviado_em) : z.status === 'aguardando_aceite' ? 'WhatsApp: esperando o "sim" do cliente para mandar o link' : z.status === 'erro' ? 'O WhatsApp não saiu: ' + (z.motivo || 'sem detalhe') : z.status === 'cancelado' ? 'Nada para enviar pelo WhatsApp' : 'WhatsApp na fila' + (z.motivo ? ': ' + z.motivo : ', sai em instantes');
   sec.append(el('div', { className: 'topo' },
-    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` }), el('p', { className: 'meta', textContent: marcaDe(p).publicar_auto ? 'O OK do cliente publica direto nas redes dele' : 'Publicação automática desligada. Ligue em "Marca e redes do cliente"' })),
+    el('div', {}, el('h2', { textContent: p.cliente }), el('p', { className: 'meta', textContent: `${p.titulo}, ${feitas} de ${p.artes.length} respondidas` }), el('p', { className: 'meta', textContent: marcaDe(p).publicar_auto ? 'O OK do cliente publica direto nas redes dele' : 'Publicação automática desligada. Ligue em "Marca e redes do cliente"' }), ...(arquivados ? [] : [el('p', { className: 'meta' + (falhou ? ' falha' : ''), textContent: sit })])),
     el('div', { className: 'linha' }, ...(arquivados ? [] : [botao('Copiar link', 'btn', () => copiar(linkDe(p), 'Link copiado')), zap]))));
   const area = el('div');
   sec.append(el('div', { className: 'artes' }, ...p.artes.map(a => arte(p, a))), area, el('div', { className: 'linha' },
     ...(arquivados ? [] : [botao('Adicionar artes', 'btn go', () => formArte(area, p))]),
     ...(arquivados ? [] : [botao('Marca e redes do cliente', 'link', () => formMarca(area, p))]),
+    ...(arquivados || !esperando ? [] : [botao('WhatsApp do cliente', 'link', () => formZap(area, p))]),
     ...(marcaDe(p).pasta ? [el('a', { className: 'link', target: '_blank', rel: 'noopener', href: 'https://drive.google.com/drive/folders/' + marcaDe(p).pasta, textContent: 'Pasta no Drive' })] : []),
     botao(arquivados ? 'Reativar pacote' : 'Arquivar pacote', 'link', b => agir(b, 'painel_arquivar', { pacote_id: p.id, arquivado: !arquivados }, arquivados ? 'Pacote reativado' : 'Pacote arquivado. O link do cliente foi desligado.'))));
   return sec;
@@ -210,6 +214,18 @@ async function subir(destino, f) {
   const r = await fetch(url, { method: 'PUT', headers: { 'Content-Type': f.type }, body: f }).catch(() => null);
   if (!r || !r.ok) throw new Error(`${f.name} não foi enviado. Tente de novo.`);
   return caminho;
+}
+function formZap(area, p) {
+  if (area.firstChild) return area.replaceChildren();
+  const n = el('input', { inputMode: 'tel', maxLength: 30, required: true, value: p.whatsapp || '' }), erro = el('p', { className: 'erro', hidden: true }), env = el('button', { className: 'btn go', textContent: 'Salvar e enviar o link' });
+  erro.setAttribute('role', 'alert');
+  const f = el('form', { className: 'caixa' }, el('label', {}, 'WhatsApp do cliente, com DDD', n), el('p', { className: 'meta', textContent: 'O link vai para este número agora. Na primeira vez, o cliente responde "sim" antes de receber. O envio sai das 8h às 20h.' }), erro, el('div', { className: 'linha' }, env, botao('Cancelar', 'link', () => area.replaceChildren())));
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault(); erro.hidden = true; env.disabled = true;
+    try { await api('enviar', { pacote_id: p.id, whatsapp: n.value }, API_ZAP); await atualizar(true); toast('O link vai sair pelo WhatsApp'); }
+    catch (e) { erro.textContent = e.message; erro.hidden = false; env.disabled = false; }
+  });
+  area.append(f); n.focus();
 }
 function formMarca(area, p) {
   if (area.firstChild) return area.replaceChildren();
@@ -282,6 +298,7 @@ function formArte(area, p, a) {
   area.append(f); arq.focus();
 }
 $('#novo').addEventListener('click', () => { $('#fNovo').hidden = false; $('#fNovo').cliente.focus(); });
+$('#fNovo').cliente.addEventListener('change', () => { const f = $('#fNovo'), v = pacotesVistos.find(p => p.whatsapp && p.cliente.toLowerCase() === f.cliente.value.trim().toLowerCase()); if (v && !f.whatsapp.value) f.whatsapp.value = v.whatsapp; });
 $('#cancNovo').addEventListener('click', () => $('#fNovo').hidden = true);
 $('#fNovo').addEventListener('submit', async ev => {
   ev.preventDefault(); const f = ev.target, e = $('.erro', f); e.hidden = true;
