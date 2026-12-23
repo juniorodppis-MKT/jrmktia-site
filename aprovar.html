@@ -41,6 +41,7 @@ header p{margin:0;opacity:.82;max-width:62ch}
 .quem input{display:block;width:100%;min-height:48px;font:16px Inter,sans-serif;color:#0f172a;background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:10px 14px}
 .efeito{margin:12px 0 0;font-size:15px}
 .resp a{color:inherit;font-weight:600}
+.data{margin:0 0 18px;padding:12px 16px;border:1.5px solid var(--line);border-radius:6px;font-size:15px}.data b{display:block;font-size:17px}
 .info{margin:0 0 18px;color:var(--mute);font-size:15px}
 label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
 textarea{display:block;width:100%;font:16px/1.6 Inter,sans-serif;color:#0f172a;background:var(--papel);border:1.5px solid var(--line);border-radius:6px;padding:14px 16px;resize:vertical;min-height:130px}
@@ -94,7 +95,8 @@ const guarda = {
 };
 let dados, conferidas = 0;
 const lista = xs => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' e ' + xs.at(-1) : xs[0] || '';
-const dia = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
+const dia = d => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ' às');
+const diaCheio = d => { const f = o => new Date(d).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...o }); return `${f({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, às ${f({ hour: '2-digit', minute: '2-digit' })}`; };
 const convite = () => dados.publica.length ? `Cada arte já vem com o texto pronto. Se estiver tudo certo, é só dar OK e ela é publicada no seu ${lista(dados.publica)}.` : 'Cada arte já vem com o texto pronto. Se estiver tudo certo, é só dar OK.';
 
 // Contraste entre duas cores, para o texto continuar legível em qualquer marca.
@@ -191,6 +193,11 @@ function desenhar(sec, a, i, modo) {
   const lado = el('div', { className: 'lado' });
   lado.append(el('h2', { textContent: a.titulo || 'Arte ' + (i + 1) }),
     el('p', { className: 'info', textContent: `Arte ${i + 1} de ${dados.artes.length}` + (a.versao > 1 ? `, versão ${a.versao}` : '') }));
+
+  // A data é marcada pela jr•mkt IA no painel: aqui o cliente só lê.
+  const marcada = a.publicar_em && new Date(a.publicar_em), saiu = a.publicacao && a.publicacao.status !== 'na_fila';
+  if (marcada && !saiu) lado.append(el('p', { className: 'data' }, 'Data e horário da publicação', el('b', { textContent: diaCheio(marcada) }),
+    marcada > Date.now() ? 'Horário de Brasília, definido pela jr•mkt IA.' : respondida ? '' : 'Esse horário já passou. A arte sai assim que você der o OK.'));
 
   // O texto chega pronto, para ler. Só vira campo de escrita quando o cliente pede para corrigir.
   const rascunho = respondida ? null : guarda.ler(chave);
