@@ -103,6 +103,7 @@ let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden 
 const copiar = async (texto, msg) => { try { await navigator.clipboard.writeText(texto); toast(msg); } catch { prompt('Copie daqui:', texto); } };
 const linkDe = p => new URL('aprovar.html#' + p.token, location.href).href;
 const botao = (t, cls, fn) => { const b = el('button', { type: 'button', className: cls, textContent: t }); b.addEventListener('click', () => fn(b)); return b; };
+const paraCampo = d => new Date(new Date(d) - new Date(d).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 const quando = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 async function entrar() {
@@ -173,12 +174,11 @@ function arte(p, a) {
     d.append(x);
     if (pub.status === 'erro') d.append(botao('Tentar publicar de novo', 'btn', b => agir(b, 'painel_repetir', { arte_id: a.id }, 'Voltou para a fila')));
   }
-  if (marcaDe(p).publicar_auto && (!pub || pub.status === 'na_fila') && !arquivados) {
-    const local = a.publicar_em ? new Date(new Date(a.publicar_em) - new Date(a.publicar_em).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-    const data = el('input', { type: 'datetime-local', value: local });
+  if ((!pub || pub.status === 'na_fila') && !arquivados) {
+    const data = el('input', { type: 'datetime-local', value: a.publicar_em ? paraCampo(a.publicar_em) : '' });
     const f = el('form', { className: 'caixa' }, el('label', {}, 'Data e hora da publicação', data), el('div', { className: 'linha' }, el('button', { className: 'btn', textContent: 'Salvar data' })));
     f.addEventListener('submit', ev => { ev.preventDefault(); agir($('button', f), 'painel_data', { arte_id: a.id, publicar_em: data.value ? new Date(data.value).toISOString() : null }, data.value ? 'Data salva' : 'Sem data: publica assim que o cliente aprovar'); });
-    d.append(el('details', {}, el('summary', { textContent: a.publicar_em ? 'Data marcada: ' + quando(a.publicar_em) : 'Publica assim que aprovar. Marcar data' }), f));
+    d.append(el('details', {}, el('summary', { textContent: a.publicar_em ? 'Data marcada: ' + quando(a.publicar_em) : 'Sem data: publica assim que aprovar. Marcar data' }), f));
   }
   const reg = el('details', {}, el('summary', { textContent: 'Registro da aprovação' }));
   reg.addEventListener('toggle', async () => {
@@ -273,7 +273,8 @@ function formArte(area, p, a) {
   const campo = f => {
     const t = el('input', { maxLength: 160, value: a ? a.titulo : f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') });
     const x = el('textarea', { maxLength: 5000, required: !a?.respondido_por, value: a ? a.texto : '' });
-    return { f, t, x, no: el('div', { style: 'display:grid;gap:10px' }, ...(a ? [] : [el('label', {}, `Nome da arte (${f.name})`, t)]), a?.respondido_por ? el('p', { className: 'meta', textContent: 'O texto que o cliente deixou continua valendo. Só ele altera.' }) : el('label', {}, 'Texto pronto do post (o cliente só corrige, se quiser)', x)) };
+    const d = el('input', { type: 'datetime-local', min: paraCampo(Date.now()) });
+    return { f, t, x, d, no: el('div', { style: 'display:grid;gap:10px' }, ...(a ? [] : [el('label', {}, `Nome da arte (${f.name})`, t)]), a?.respondido_por ? el('p', { className: 'meta', textContent: 'O texto que o cliente deixou continua valendo. Só ele altera.' }) : el('label', {}, 'Texto pronto do post (o cliente só corrige, se quiser)', x), ...(a ? [] : [el('label', {}, 'Data e horário da publicação (o cliente vê, mas não muda; vazio publica assim que ele aprovar)', d)])) };
   };
   const montar = () => { campos = a ? [campo(arq.files[0])] : [...arq.files].map(campo); itens.replaceChildren(...campos.map(c => c.no)); };
   if (a) montar(); else arq.addEventListener('change', montar);
@@ -288,7 +289,7 @@ function formArte(area, p, a) {
       } else for (let i = 0; i < campos.length;) {
         env.textContent = `Enviando, faltam ${campos.length}…`;
         const c = campos[i];
-        await api('painel_arte', { pacote_id: p.id, titulo: c.t.value, texto: c.x.value, caminho: await subir({ pacote_id: p.id }, c.f) });
+        await api('painel_arte', { pacote_id: p.id, titulo: c.t.value, texto: c.x.value, publicar_em: c.d.value ? new Date(c.d.value).toISOString() : null, caminho: await subir({ pacote_id: p.id }, c.f) });
         c.no.remove(); campos.splice(i, 1); // se uma falhar, só as restantes são reenviadas
       }
       await atualizar(true); toast(a ? "Nova versão no link do cliente" : "Artes adicionadas");
