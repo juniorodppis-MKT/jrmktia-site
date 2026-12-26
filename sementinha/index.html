@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sementinha: educação ambiental pelo WhatsApp | jr•mkt IA</title>
+<meta name="description" content="Sementinha é a assistente virtual de educação ambiental da jr•mkt IA. Ela lê fotos e responde dúvidas de crianças e famílias pelo WhatsApp.">
+<link rel="canonical" href="https://jrmktia.com.br/sementinha/">
+<link rel="icon" href="icone.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Sementinha">
+<meta property="og:title" content="Sementinha: educação ambiental pelo WhatsApp">
+<meta property="og:description" content="Um projeto da jr•mkt IA para crianças e famílias.">
+<meta property="og:url" content="https://jrmktia.com.br/sementinha/">
+<meta property="og:image" content="https://jrmktia.com.br/sementinha/compartilhar.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"Sementinha","serviceType":"Educação ambiental pelo WhatsApp","url":"https://jrmktia.com.br/sementinha/","logo":"https://jrmktia.com.br/sementinha/logo.png","brand":{"@type":"Brand","name":"Sementinha"},"provider":{"@type":"Organization","name":"jr•mkt IA","alternateName":"JR MKT IA","url":"https://jrmktia.com.br/"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Cores, letra e desenhos vêm da apresentação da Sementinha. */
+:root{color-scheme:light;--mata:#004c3f;--creme:#fffaed;--sol:#ffd050;--azul:#1f45b5;--menta:#e0f5ea;--texto:#17423a;--borda:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--creme);color:var(--texto);font:18px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+h1,h2,h3{color:var(--mata);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,50px);letter-spacing:-.02em}
+h2{font-size:clamp(29px,3.6vw,42px);letter-spacing:-.02em}
+h3{font-size:21px;line-height:1.25;color:var(--azul)}
+p{margin:0;max-width:60ch}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--azul);outline-offset:3px;border-radius:4px}
+.miolo{max-width:1180px;margin:0 auto}
+.faixa{padding:clamp(52px,7vw,96px) var(--borda)}
+
+.topo{background:var(--mata);color:#fff;padding:0 var(--borda);font-size:16px}
+.topo a{display:inline-flex;align-items:center;min-height:46px}
+
+.abre{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);min-height:min(660px,82vh)}
+.abre>div{padding:clamp(36px,5vw,72px) clamp(24px,5vw,72px) clamp(36px,5vw,72px) max(var(--borda),calc((100vw - 1180px)/2));align-self:center}
+.abre>img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.abre .marca{width:min(440px,100%);margin-bottom:34px}
+.abre p{margin-top:20px;font-size:20px;max-width:34em}
+.abre .dono{margin-top:26px;padding-top:20px;border-top:2px solid var(--sol);font-size:18px}
+
+.foto{background:var(--sol)}
+.foto .miolo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.foto h2+p{margin-top:16px}
+.conversa{display:grid;gap:12px}
+.fala{border-radius:20px;padding:16px 20px;max-width:92%}
+.fala b{display:block;font-size:15px;color:var(--azul)}
+.familia{background:var(--menta);justify-self:end;border-bottom-right-radius:4px}
+.familia img{border-radius:12px;width:210px;aspect-ratio:1;object-fit:cover;margin-bottom:10px}
+.semente{background:#fff;border-bottom-left-radius:4px}
+.semente b{color:var(--mata)}
+.obs{font-size:15px}
+
+.temas .miolo{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center}
+.temas img,.uso img{width:100%;border-radius:28px;object-fit:cover}
+dl{margin:28px 0 0;display:grid;gap:20px}
+dt{font-weight:700;font-size:21px;color:var(--azul);line-height:1.25}
+dd{margin:4px 0 0;max-width:58ch}
+
+.cuida{background:var(--menta)}
+.cuida ul{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(28px,5vw,72px)}
+.cuida h3{color:var(--mata);margin-bottom:4px}
+
+.uso .miolo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:center}
+
+.quem{background:var(--mata);color:#fff}
+.quem h2{color:#fff}
+.quem p{margin-top:18px;font-size:20px}
+.botao{display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin-top:28px;padding:8px 28px;border-radius:99px;background:var(--sol);color:var(--mata);font-weight:700;text-decoration:none;text-align:center}
+.botao:hover{background:#ffdc7d}
+.quem .botao:focus-visible,.topo a:focus-visible{outline-color:#fff}
+footer{padding:30px var(--borda);font-size:16px}
+footer .miolo{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
+footer img{width:150px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+
+@media(max-width:820px){
+  .abre,.foto .miolo,.temas .miolo,.uso .miolo{grid-template-columns:minmax(0,1fr)}
+  .abre{min-height:0}
+  .abre>div{padding:32px var(--borda) 36px}
+  .abre>img{aspect-ratio:1.15}
+  .abre .marca{margin-bottom:24px}
+  .uso img{grid-row:1}
+}
+@media(max-width:600px){body{font-size:17px}.cuida ul{grid-template-columns:minmax(0,1fr)}.abre p,.quem p{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="miolo"><a href="https://jrmktia.com.br/">Um projeto da jr•mkt IA</a></div></header>
+
+<main>
+<section class="abre">
+  <div>
+    <img class="marca" src="logo.png" width="900" height="147" alt="Sementinha">
+    <h1>Sementinha, educação ambiental pelo WhatsApp</h1>
+    <p>A família manda uma foto ou uma pergunta. A Sementinha responde em poucas palavras o que fazer para cuidar do lugar onde vive.</p>
+    <p class="dono">Sementinha é uma assistente virtual com inteligência artificial, criada pela <a href="https://jrmktia.com.br/">jr•mkt IA</a>.</p>
+  </div>
+  <img src="muda.jpg" width="625" height="625" alt="Desenho de uma menina sorrindo com uma muda de planta nas mãos, ao lado da mãe">
+</section>
+
+<section class="foto faixa">
+  <div class="miolo">
+    <div>
+      <h2>Dá para reciclar?</h2>
+      <p>É só mostrar. A Sementinha olha a foto, diz o que parece ser e explica o próximo passo.</p>
+    </div>
+    <div class="conversa">
+      <div class="fala familia"><img src="garrafa.jpg" width="625" height="625" alt="Garrafa de água de plástico vazia"><b>Família</b>Essa garrafa vai para a reciclagem? Quanto tempo dura no mar?</div>
+      <div class="fala semente"><b>Sementinha</b>Parece uma garrafa plástica. Vazia, ela pode ir para a coleta seletiva. No mar, pode levar cerca de 450 anos para se desfazer.</div>
+      <p class="obs">Exemplo de conversa. Tempo estimado pelo National Park Service, dos Estados Unidos.</p>
+    </div>
+  </div>
+</section>
+
+<section class="temas faixa">
+  <div class="miolo">
+    <img src="rio.jpg" width="625" height="560" loading="lazy" alt="Desenho de um rio que passa por uma cidade cercada de mata, com um tucano">
+    <div>
+      <h2>Do lixo de casa até o rio</h2>
+      <dl>
+        <div><dt>Lixo e reciclagem</dt><dd>Como separar embalagens, restos de comida, óleo de fritura, pilhas e eletrônicos.</dd></div>
+        <div><dt>Água e chuva</dt><dd>Como economizar água, por que algumas ruas alagam e como evitar água parada.</dd></div>
+        <div><dt>Bichos e plantas</dt><dd>O que é perigoso e por que é melhor olhar de longe.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="cuida faixa">
+  <div class="miolo">
+    <h2>Feita para crianças usarem com um adulto</h2>
+    <ul>
+      <li><h3>Fala só de meio ambiente</h3>Quando o assunto é outro, ela avisa que não pode responder.</li>
+      <li><h3>Diz quando não sabe</h3>Uma foto pode enganar. Na dúvida, ela não dá certeza.</li>
+      <li><h3>Pede fotos sem rostos</h3>A foto deve mostrar só o ambiente, o objeto, o bicho ou a planta.</li>
+      <li><h3>Não substitui o socorro</h3>Em emergência, ligue 192 (SAMU) ou 193 (Bombeiros).</li>
+    </ul>
+  </div>
+</section>
+
+<section class="uso faixa">
+  <div class="miolo">
+    <div>
+      <h2>Onde a Sementinha pode ajudar</h2>
+      <dl>
+        <div><dt>Escolas</dt><dd>A turma conta as garrafas descartáveis do recreio e conta de novo depois de uma semana usando garrafas reutilizáveis.</dd></div>
+        <div><dt>Empresas</dt><dd>A equipe tira dúvidas sobre as embalagens que acabou de usar no refeitório.</dd></div>
+        <div><dt>Prefeituras</dt><dd>O bairro recebe orientação junto com os dias de coleta e os pontos de entrega.</dd></div>
+      </dl>
+    </div>
+    <img src="escola.jpg" width="625" height="625" loading="lazy" alt="Desenho de um professor com dois alunos que seguram garrafas reutilizáveis">
+  </div>
+</section>
+
+<section class="quem faixa">
+  <div class="miolo">
+    <h2>Quem faz a Sementinha</h2>
+    <p>Sementinha é um projeto da jr•mkt IA (JR MKT IA), empresa de marketing e inteligência artificial de Eugenio Odppis Junior, em Curitiba.</p>
+    <p>O projeto está em fase de demonstração. Quer levar a Sementinha para a sua escola, empresa ou cidade?</p>
+    <a class="botao" href="https://wa.me/5541999173763?text=Oi!%20Quero%20saber%20mais%20sobre%20a%20Sementinha." target="_blank" rel="noopener">Falar com a jr•mkt IA</a>
+  </div>
+</section>
+</main>
+
+<footer><div class="miolo">
+  <img src="logo.png" width="900" height="147" alt="Sementinha">
+  <span>Sementinha é um projeto da jr•mkt IA</span>
+  <a href="https://jrmktia.com.br/">jrmktia.com.br</a>
+  <a href="https://jrmktia.com.br/privacidade.html">Política de privacidade</a>
+</div></footer>
+</body>
+</html>
