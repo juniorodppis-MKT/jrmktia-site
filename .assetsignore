@@ -1,0 +1,7 @@
+# Arquivos do repositório que não vão para o site (mesmo formato do .gitignore).
+.*
+!.well-known
+node_modules
+CNAME
+*.md
+wrangler.jsonc

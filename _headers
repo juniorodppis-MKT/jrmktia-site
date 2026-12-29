@@ -1,0 +1,10 @@
+# Proteções enviadas com todas as páginas.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=86400
+
+# O endereço provisório não deve aparecer no Google.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
