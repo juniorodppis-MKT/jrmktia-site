@@ -10,6 +10,6 @@
     "directory": ".",
     // Mantém os endereços de hoje: /zap abre zap.html e /sementinha leva a /sementinha/.
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    "not_found_handling": "404-page"
   }
 }
