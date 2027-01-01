@@ -250,7 +250,7 @@ const PST=['Ideia','Aguardando aprovação','Aprovado','Publicado'];
 const REDES=['Instagram','Facebook','Instagram e Facebook'];
 const dayPosts=d=>S.posts.filter(p=>p.data===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
 const pPill=p=>`<span class="pill ${{'Aprovado':'ok','Publicado':'ok','Aguardando aprovação':'w'}[p.status]||''}">${esc(p.status||PST[0])}</span>`;
-const imgOk=s=>/^data:image\/(png|jpeg|webp);/.test(s||'');
+const imgOk=s=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(s||'');
 let db=null,downloads=null,mcp=null;
 
 function toast(t){const e=$('#toast'),host=document.querySelector('dialog[open]')||document.body;if(e.parentNode!==host)host.appendChild(e);e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
@@ -276,7 +276,7 @@ const inkOn=hex=>lum(hex)>.4?'#0f172a':'#ffffff';
 const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
 function applyBrand(){const c=cfg(),r=document.documentElement.style;const b=okHex(c.cor)?c.cor:DEF.cor,a=okHex(c.destaque)?c.destaque:DEF.destaque;
  r.setProperty('--brand',b);r.setProperty('--brandInk',inkOn(b));r.setProperty('--acc',a);r.setProperty('--accInk',inkOn(a));r.setProperty('--dot',lum(b)>.4?a:(lum(a)<.08?'#4ade80':a));
- const L=$('#logo');if(/^data:image\/(png|jpeg|webp);/.test(c.logo||'')||/^(https:\/\/|\/)[^"'<>\s]+$/.test(c.logo||''))L.innerHTML=`<img alt="${esc(c.nome||'Logo')}" src="${c.logo}">`;else L.innerHTML=`<span>${esc(c.nome||'Seu negócio')}</span><i></i>`;
+ const L=$('#logo');if(imgOk(c.logo)||/^(https:\/\/|\/)[^"'<>\s]+$/.test(c.logo||''))L.innerHTML=`<img alt="${esc(c.nome||'Logo')}" src="${esc(c.logo)}">`;else L.innerHTML=`<span>${esc(c.nome||'Seu negócio')}</span><i></i>`;
  document.title=(c.nome?c.nome+' · ':'')+'Agenda e Clientes'}
 
 /* ---------- views ---------- */
@@ -371,12 +371,12 @@ const finalTxt=p=>(p.legenda||'')+(p.assinar!==false&&sigTxt()?'\n\n'+sigTxt():'
 V.posts=()=>{const t=today(),f=S.pf;let l=S.posts.slice();if(f==='ativos')l=l.filter(p=>p.status!=='Publicado');if(f==='aprovar')l=l.filter(p=>p.status==='Aguardando aprovação');if(f==='publicados')l=l.filter(p=>p.status==='Publicado');
  l.sort((a,b)=>f==='publicados'?(b.data||'').localeCompare(a.data||''):(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||'')));
  return `<div class="toolbar"><button class="btn go" data-a="novoPost" data-d="${t}">+ Novo post</button><div class="chips">${[['ativos','A publicar'],['aprovar','Para aprovar'],['publicados','Publicados'],['todos','Todos']].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="pf" data-f="${k}">${n}</button>`).join('')}</div></div>
- ${l.length?`<div class="posts">${l.map(p=>`<article class="pc"><div class="img">${imgOk(p.imagem)?`<img alt="Imagem do post" src="${p.imagem}">`:'Sem imagem'}</div><div class="bd"><div class="s">${esc(fdate(p.data))}${p.hora?' · '+esc(p.hora):''} · ${esc(p.rede)}${p.data<t&&p.status!=='Publicado'?' <span class="pill bad">Atrasado</span>':''}</div><div>${pPill(p)}</div><div class="cap">${esc(p.legenda)}</div><div class="acts" style="margin-top:auto"><button class="btn sm" data-a="editPost" data-id="${esc(p.id)}">Abrir</button></div></div></article>`).join('')}</div>`:'<section class="box"><p class="empty">Nenhum post aqui. Toque em "+ Novo post" para programar o primeiro.</p></section>'}
+ ${l.length?`<div class="posts">${l.map(p=>`<article class="pc"><div class="img">${imgOk(p.imagem)?`<img alt="Imagem do post" src="${esc(p.imagem)}">`:'Sem imagem'}</div><div class="bd"><div class="s">${esc(fdate(p.data))}${p.hora?' · '+esc(p.hora):''} · ${esc(p.rede)}${p.data<t&&p.status!=='Publicado'?' <span class="pill bad">Atrasado</span>':''}</div><div>${pPill(p)}</div><div class="cap">${esc(p.legenda)}</div><div class="acts" style="margin-top:auto"><button class="btn sm" data-a="editPost" data-id="${esc(p.id)}">Abrir</button></div></div></article>`).join('')}</div>`:'<section class="box"><p class="empty">Nenhum post aqui. Toque em "+ Novo post" para programar o primeiro.</p></section>'}
  <p class="note" style="margin-top:14px">Os posts ficam programados aqui e aparecem no Calendário. A publicação é feita por você: copie a legenda, baixe a imagem e poste no Instagram ou no Facebook. Publicar sozinho exige ligar a conta Meta do negócio por uma ferramenta externa.</p>`};
 let pendingImg=null;
 function postForm(p){p=p||{};pendingImg=null;const cnt=()=>{const e=$('#pCnt');if(e)e.textContent=finalTxt({legenda:$('#pLeg').value,assinar:$('#pAss').checked}).length+' de 2.200 caracteres (limite do Instagram)'};
  openD(p.id?'Post':'Novo post',`<div class="form"><label>Rede<select id="pRede">${opts(REDES,p.rede||REDES[0])}</select></label><label>Situação<select id="pSt">${opts(PST,p.status||PST[0])}</select></label><label>Dia<input id="pData" type="date" value="${esc(p.data||S.sel)}"></label><label>Horário<input id="pHora" type="time" value="${esc(p.hora||'11:00')}"></label>
- <label class="full">Imagem<input id="pImg" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="full" id="pPrev">${imgOk(p.imagem)?`<img class="pimg" alt="Imagem do post" src="${p.imagem}">`:''}</div>
+ <label class="full">Imagem<input id="pImg" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="full" id="pPrev">${imgOk(p.imagem)?`<img class="pimg" alt="Imagem do post" src="${esc(p.imagem)}">`:''}</div>
  <label class="full">Legenda<textarea id="pLeg" style="min-height:160px" placeholder="Escreva o texto do post">${esc(p.legenda)}</textarea></label>
  <label class="full" style="flex-direction:row;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="pAss" style="width:20px;min-height:20px" ${p.assinar===false?'':'checked'}> Colocar a assinatura no fim${sigTxt()?'':' (preencha em Ajustes)'}</label></div><p class="note" id="pCnt"></p>
  ${p.id?`<div class="acts" style="margin-top:8px"><button class="btn sm" data-a="copyPost" data-id="${esc(p.id)}">Copiar legenda</button>${downloads&&imgOk(p.imagem)?`<button class="btn sm" data-a="dlImg" data-id="${esc(p.id)}">Baixar imagem</button>`:''}<a class="btn sm" target="_blank" rel="noopener" href="https://www.instagram.com/">Abrir Instagram</a><a class="btn sm" target="_blank" rel="noopener" href="https://www.facebook.com/">Abrir Facebook</a>${p.status!=='Publicado'?`<button class="btn sm go" data-a="pubPost" data-id="${esc(p.id)}">Marcar como publicado</button>`:''}</div>`:''}`,
@@ -385,7 +385,7 @@ function postForm(p){p=p||{};pendingImg=null;const cnt=()=>{const e=$('#pCnt');i
 function readImg(file,maxW,type,cb){if(!file)return;if(file.size>15e6){toast('Imagem muito grande. Use uma de até 15 MB.');return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,maxW/im.width);const cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);const x=cv.getContext('2d');if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)}x.drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL(type,.82))};im.onerror=()=>toast('Não consegui ler essa imagem.');im.src=fr.result};fr.readAsDataURL(file)}
 function dataBlob(u){const[h,b]=u.split(',');const bin=atob(b),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:h.slice(5).split(';')[0]})}
 
-function preview(){const p=$('#prev');if(!p)return;const b=val('cCor')||DEF.cor,a=val('cDest')||DEF.destaque;p.style.background=b;p.style.color=inkOn(b);const lg=pendingLogo??cfg().logo;p.innerHTML=(/^data:image\//.test(lg||'')?`<img src="${lg}" alt="" style="max-height:36px;max-width:150px">`:`<b style="font:700 20px 'Space Grotesk',sans-serif">${esc(val('cNome')||'Seu negócio')}</b>`)+`<span class="btn sm" style="margin-left:auto;background:${a};border-color:${a};color:${inkOn(a)}">+ Agendar</span>`}
+function preview(){const p=$('#prev');if(!p)return;const b=val('cCor')||DEF.cor,a=val('cDest')||DEF.destaque;p.style.background=b;p.style.color=inkOn(b);const lg=pendingLogo??cfg().logo;p.innerHTML=(imgOk(lg)?`<img src="${esc(lg)}" alt="" style="max-height:36px;max-width:150px">`:`<b style="font:700 20px 'Space Grotesk',sans-serif">${esc(val('cNome')||'Seu negócio')}</b>`)+`<span class="btn sm" style="margin-left:auto;background:${a};border-color:${a};color:${inkOn(a)}">+ Agendar</span>`}
 let pendingLogo=null;
 
 const TABS=()=>[['hoje','Hoje'],['calendario','Calendário','Agenda'],['clientes','Clientes'],['vendas','Vendas'],['financeiro','Financeiro','Caixa'],['whatsapp','WhatsApp'],['posts','Posts'],['ajustes','Ajustes']].filter(t=>!MODS.some(m=>m[0]===t[0])||modOn(t[0]));
@@ -489,7 +489,7 @@ document.addEventListener('click',async e=>{const n=e.target.closest('#nav [data
  }});
 document.addEventListener('input',e=>{const id=e.target.id;if(id==='busca'){S.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#busca');i.focus();i.setSelectionRange(p,p)}if(['cNome','cCor','cDest'].includes(id))preview();if(id==='waTxt'){S.waTxt=e.target.value;if(S.waGo){S.waGo=false;S.waSent.clear()}}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='cLogo')readLogo(e.target.files[0]);
- if(id==='pImg')readImg(e.target.files[0],1080,'image/jpeg',u=>{pendingImg=u;$('#pPrev').innerHTML=`<img class="pimg" alt="Imagem do post" src="${u}">`});
+ if(id==='pImg')readImg(e.target.files[0],1080,'image/jpeg',u=>{pendingImg=u;$('#pPrev').innerHTML=`<img class="pimg" alt="Imagem do post" src="${esc(u)}">`});
  if(id==='waEt'){S.waEt=e.target.value;render()}
  if(e.target.closest('#waList')){e.target.checked?S.waSel.add(e.target.value):S.waSel.delete(e.target.value);S.waGo=false;const bt=document.querySelector('[data-a="waPrep"]');if(bt)bt.textContent='Preparar envio ('+S.waSel.size+')'}});
 
