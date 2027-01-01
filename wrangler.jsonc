@@ -1,0 +1,15 @@
+{
+  // Publicação do site na Cloudflare (só arquivos, sem código no servidor).
+  "name": "jrmktia-site",
+  "compatibility_date": "2026-12-17",
+  // Endereço provisório para testes. Trocar para false quando o domínio estiver ligado.
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    // A raiz do repositório é o site. O que não deve ir ao ar está em .assetsignore.
+    "directory": ".",
+    // Mantém os endereços de hoje: /zap abre zap.html e /sementinha leva a /sementinha/.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
