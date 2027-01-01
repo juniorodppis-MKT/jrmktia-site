@@ -2,8 +2,8 @@
   // Publicação do site na Cloudflare (só arquivos, sem código no servidor).
   "name": "jrmktia-site",
   "compatibility_date": "2026-12-17",
-  // Endereço provisório para testes. Trocar para false quando o domínio estiver ligado.
-  "workers_dev": true,
+  // O site atende em jrmktia.com.br, por uma rota criada na Cloudflare. Endereço provisório desligado.
+  "workers_dev": false,
   "preview_urls": false,
   "assets": {
     // A raiz do repositório é o site. O que não deve ir ao ar está em .assetsignore.
